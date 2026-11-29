@@ -9,6 +9,7 @@ from pydantic import Field, ValidationError
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
+from ..database import lock_writes
 from ..agents.grounding import INJECTION, PRIVATE, active_work, retrieval
 from ..agents.guest_agent import prepare
 from ..agents.provider import ProviderError
@@ -177,7 +178,7 @@ def transcript(conversation_id: int, reservation: str, request: Request, session
 def turn(payload: AgentTurn, request: Request, session: Database) -> ProcessResult:
     # The model runs outside the SQLite write lock. The processor rechecks idempotency under the lock.
     with session.begin():
-        session.execute(text("BEGIN IMMEDIATE"))
+        lock_writes(session)
         row, stay = select_reservation(session, request, payload.reservation, materialize=True)
         reservation_id = row.id
         if payload.conversation_id:
@@ -215,7 +216,7 @@ def turn(payload: AgentTurn, request: Request, session: Database) -> ProcessResu
         held=human_controlled, wifi_in_progress=wifi_in_progress,
     )
     with session.begin():
-        session.execute(text("BEGIN IMMEDIATE"))
+        lock_writes(session)
         return process(session, engine, contexts, work, agent_decision=decision, suppress_reply=human_controlled,
                        snapshot=official(request), include_demo=request.app.state.demo_clock is not None)
 

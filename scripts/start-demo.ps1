@@ -12,6 +12,8 @@ $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $python = Join-Path $projectRoot '.venv\Scripts\python.exe'
 $previousDbPath = $env:STAYPILOT_DB_PATH
+$previousDatabaseUrl = $env:DATABASE_URL
+$previousDemoPassword = $env:STAYPILOT_DEMO_PASSWORD
 $previousLlmEnabled = $env:LLM_ENABLED
 $previousDemoClock = $env:STAYPILOT_DEMO_CLOCK
 $previousAnalyticsDemo = $env:STAYPILOT_SYNTHETIC_ANALYTICS
@@ -40,6 +42,8 @@ try {
         throw 'A required package is missing. Run .\scripts\start-demo.ps1 -InstallDependencies.'
     }
     Invoke-DemoPython -m pip check
+    $env:DATABASE_URL = $null
+    $env:STAYPILOT_DEMO_PASSWORD = $null
     $env:STAYPILOT_DB_PATH = Join-Path $projectRoot ('data/judges-' + [guid]::NewGuid().ToString('N') + '.db')
     Invoke-DemoPython -m backend.seed
     $env:STAYPILOT_SYNTHETIC_ANALYTICS = 'false'
@@ -68,6 +72,8 @@ try {
     Invoke-DemoPython -m uvicorn backend.main:app --host 127.0.0.1 --port $Port
 } finally {
     $env:STAYPILOT_DB_PATH = $previousDbPath
+    $env:DATABASE_URL = $previousDatabaseUrl
+    $env:STAYPILOT_DEMO_PASSWORD = $previousDemoPassword
     $env:LLM_ENABLED = $previousLlmEnabled
     $env:STAYPILOT_DEMO_CLOCK = $previousDemoClock
     $env:STAYPILOT_SYNTHETIC_ANALYTICS = $previousAnalyticsDemo

@@ -26,9 +26,12 @@ def partner_status(request: Request):
                     AuditEvent.details["model"].as_string() == provider.model).limit(1)):
                 gemini = "verified"
     partners = request.app.state.partners
-    return {"gemini": gemini, **{name: partners.status(name) for name in ("gradium", "tavily", "clickhouse")},
-            "gradium_transcription": partners.statuses.get("gradium_stt") == "verified",
-            "gradium_playback": partners.statuses.get("gradium_tts") == "verified"}
+    observed = partners.observations()
+    statuses = {name: partners.configuration_status(name) for name in ("gradium", "tavily", "clickhouse")}
+    return {"gemini": gemini,
+            **{name: observed.get(name, base) if base == "configured" else base for name, base in statuses.items()},
+            "gradium_transcription": statuses["gradium"] == "configured" and observed.get("gradium_stt") == "verified",
+            "gradium_playback": statuses["gradium"] == "configured" and observed.get("gradium_tts") == "verified"}
 
 
 @router.post("/analytics/sync")

@@ -41,6 +41,8 @@ OPERATIONS_TABLES = (
 
 
 def migrate_operations(engine: Engine) -> None:
+    if engine.dialect.name == "postgresql":
+        return  # PostgreSQL starts with complete SQLAlchemy metadata.
     with engine.begin() as connection:
         connection.exec_driver_sql("BEGIN IMMEDIATE")
         for table, columns in ADDITIONS.items():

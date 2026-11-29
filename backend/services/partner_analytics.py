@@ -7,6 +7,7 @@ from urllib.parse import urlsplit
 
 from sqlalchemy import func, select
 
+from ..database import provider_lock
 from ..models import AnalyticsCursor, AuditEvent, Conversation, Reservation, Ticket
 from .operations_errors import OperationError
 
@@ -90,8 +91,13 @@ def projection(session, run_id, refs, through):
 
 def sync_analytics(partners, sessions, refs, *, client_factory=make_client):
     partners.require("clickhouse")
-    if not partners.analytics_lock.acquire(blocking=False):
-        raise OperationError("Analytics sync is in progress.", 409)
+    with provider_lock(sessions.kw["bind"], partners.analytics_lock, 1990202602) as acquired:
+        if not acquired:
+            raise OperationError("Analytics sync is in progress.", 409)
+        return _sync_analytics(partners, sessions, refs, client_factory)
+
+
+def _sync_analytics(partners, sessions, refs, client_factory):
     client = None
     try:
         with sessions.begin() as session:
@@ -162,8 +168,5 @@ def sync_analytics(partners, sessions, refs, *, client_factory=make_client):
                             {"label": "Case reassessments with urgent guest priority", "value": urgent}],
                 "departments": departments, "paths": paths}
     finally:
-        try:
-            if client:
-                client.close()
-        finally:
-            partners.analytics_lock.release()
+        if client:
+            client.close()

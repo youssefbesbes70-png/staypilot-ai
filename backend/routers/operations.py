@@ -2,9 +2,10 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Path, Query, Request
-from sqlalchemy import func, or_, select, text
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
+from ..database import lock_writes
 from ..models import AuditEvent, Incident, IncidentReservation, Ticket, TicketReport
 from ..operations_schemas import (
     Assignment, AuditView, ConversationView, IncidentView, OperationsSummary, ProcessRequest,
@@ -72,7 +73,7 @@ def incident_detail(session: Session, request: Request, incident: Incident) -> I
 @router.post("/conversations/process")
 def process_conversation(payload: ProcessRequest, request: Request, session: Database) -> ProcessResult:
     with session.begin():
-        session.execute(text("BEGIN IMMEDIATE"))
+        lock_writes(session)
         return conversation_service.process(
             session, request.app.state.playbook_engine, request.app.state.context_service, payload
         )
@@ -119,7 +120,7 @@ def ticket(ticket_id: Id, request: Request, session: Database) -> TicketDetail:
 @router.patch("/tickets/{ticket_id}/status")
 def change_ticket_status(ticket_id: Id, payload: StatusUpdate, request: Request, session: Database) -> TicketDetail:
     with session.begin():
-        session.execute(text("BEGIN IMMEDIATE"))
+        lock_writes(session)
         row = ticket_service.get_ticket(session, ticket_id)
         ticket_service.change_status(session, row, payload)
         session.flush()
@@ -129,7 +130,7 @@ def change_ticket_status(ticket_id: Id, payload: StatusUpdate, request: Request,
 @router.post("/tickets/{ticket_id}/assign")
 def assign_ticket(ticket_id: Id, payload: Assignment, request: Request, session: Database) -> TicketDetail:
     with session.begin():
-        session.execute(text("BEGIN IMMEDIATE"))
+        lock_writes(session)
         row = ticket_service.get_ticket(session, ticket_id)
         ticket_service.assign_ticket(session, row, payload)
         session.flush()
@@ -139,7 +140,7 @@ def assign_ticket(ticket_id: Id, payload: Assignment, request: Request, session:
 @router.post("/tickets/{ticket_id}/resolve")
 def resolve_ticket(ticket_id: Id, payload: ResolutionInput, request: Request, session: Database) -> TicketDetail:
     with session.begin():
-        session.execute(text("BEGIN IMMEDIATE"))
+        lock_writes(session)
         row = ticket_service.get_ticket(session, ticket_id)
         ticket_service.resolve_ticket(session, request.app.state.playbook_engine, row, payload)
         sync_case_closure(session, row.id, f"ticket:{row.id}:staff-closure")
@@ -163,7 +164,7 @@ def incident(incident_id: Id, request: Request, session: Database) -> IncidentVi
 @router.post("/incidents/{incident_id}/resolve")
 def resolve_incident(incident_id: Id, payload: ResolutionInput, request: Request, session: Database) -> IncidentView:
     with session.begin():
-        session.execute(text("BEGIN IMMEDIATE"))
+        lock_writes(session)
         ticket_service.resolve_incident(session, request.app.state.playbook_engine, incident_id, payload)
         for item in incident_service.incident_tickets(session, incident_service.get_incident(session, incident_id)):
             sync_case_closure(session, item.id, f"ticket:{item.id}:incident-closure")

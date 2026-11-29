@@ -279,3 +279,10 @@ class AnalyticsCursor(Base):
     run_id: Mapped[str] = mapped_column(String(36), unique=True)
     through_id: Mapped[int] = mapped_column(default=0)
     last_failure: Mapped[str | None] = mapped_column(String(40))
+
+
+class DeploymentState(Base):
+    __tablename__ = "deployment_state"
+
+    key: Mapped[str] = mapped_column(String(90), primary_key=True)
+    value: Mapped[dict] = mapped_column(JSON, nullable=False)

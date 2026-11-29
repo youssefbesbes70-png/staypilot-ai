@@ -5,9 +5,10 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Path, Request
 from pydantic import Field
-from sqlalchemy import or_, select, text
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
+from ..database import lock_writes
 from ..agents.schemas import AgentTurn
 from ..models import AuditEvent, Conversation, Incident, IncidentReservation, IssueProposal, Message, Reservation, Ticket, TicketReport, utc_now
 from ..operations_schemas import ConversationView, MessageView
@@ -183,7 +184,7 @@ def send_guest_message(payload: GuestInput, request: Request, session: Database)
 @router.post("/api/guest/support/handoff")
 def request_human(request: Request, session: Database) -> GuestState:
     with session.begin():
-        session.execute(text("BEGIN IMMEDIATE"))
+        lock_writes(session)
         reservation = guest_reservation(request, session)
         conversation = latest(session, reservation)
         if conversation is None:
@@ -202,7 +203,7 @@ def request_human(request: Request, session: Database) -> GuestState:
 def confirm_guest_request(reference: Annotated[str, Path(pattern=r"^SP-\d{5,}$")],
                           request: Request, session: Database) -> GuestState:
     with session.begin():
-        session.execute(text("BEGIN IMMEDIATE"))
+        lock_writes(session)
         reservation = guest_reservation(request, session)
         ticket = next((row for row in scoped_tickets(session, reservation.id) if row.reference == reference), None)
         if ticket is None:
@@ -321,7 +322,7 @@ def review_proposal(conversation_id: ConversationId, proposal_id: Annotated[int,
     if not compare_digest(cookie.encode(), request.app.state.demo_staff_token.encode()):
         raise OperationError("Open the local operations workspace before reviewing proposals", 403)
     with session.begin():
-        session.execute(text("BEGIN IMMEDIATE"))
+        lock_writes(session)
         conversation = staff_conversation(session, conversation_id)
         proposal = session.get(IssueProposal, proposal_id)
         if proposal is None or proposal.conversation_id != conversation.id:
@@ -337,7 +338,7 @@ def review_proposal(conversation_id: ConversationId, proposal_id: Annotated[int,
 @router.post("/api/support/inbox/{conversation_id}/ownership/{action}")
 def ownership(conversation_id: ConversationId, action: Literal["accept", "return"], session: Database) -> InboxItem:
     with session.begin():
-        session.execute(text("BEGIN IMMEDIATE"))
+        lock_writes(session)
         conversation = staff_conversation(session, conversation_id)
         if action == "accept" and conversation.support_mode == "queued":
             conversation.support_mode, conversation.support_owner = "human", "Demo support operator"
@@ -358,7 +359,7 @@ def ownership(conversation_id: ConversationId, action: Literal["accept", "return
 @router.post("/api/support/inbox/{conversation_id}/reply")
 def staff_reply(conversation_id: ConversationId, payload: StaffReply, session: Database) -> MessageView:
     with session.begin():
-        session.execute(text("BEGIN IMMEDIATE"))
+        lock_writes(session)
         conversation = staff_conversation(session, conversation_id)
         event = session.scalar(select(AuditEvent).where(
             AuditEvent.conversation_id == conversation.id, AuditEvent.event_type == "human_reply",

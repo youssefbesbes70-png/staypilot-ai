@@ -8,9 +8,9 @@ from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from ..arbio_schemas import EventResult, IncidentRelationship, ReplayFollowUp, ReplayReview, ReplayState, Snapshot
-from ..database import initialize_database, make_engine
+from ..database import initialize_database, lock_writes, make_engine
 from ..import_arbio import BOOTSTRAP, FRONT_KNOWLEDGE, FRONT_NOTICE, FRONT_SYSTEM
-from ..models import (AuditEvent, Conversation, Incident, IncidentReservation, Message,
+from ..models import (AuditEvent, Conversation, DeploymentState, Incident, IncidentReservation, Message,
                       Reservation, Ticket, Unit, operation_time)
 from ..operations_migration import migrate_operations
 from ..operations_schemas import ProcessRequest
@@ -237,16 +237,16 @@ class ReplayRun:
                         response = result.response
                         explanation = "Processed the reviewed guest message through the real conversation engine."
                         if event.id in {"S01-04", "S01-06"}:
-                            response = ("I’ve flagged your request for a move. Our team needs to check actual availability "
-                                        "and approve any change. We’ll keep the heating issue open.")
+                            response = ("Iâ€™ve flagged your request for a move. Our team needs to check actual availability "
+                                        "and approve any change. Weâ€™ll keep the heating issue open.")
                             if event.id == "S01-06":
                                 response += " Guest Experience also needs to review your refund request."
                             session.get(Message, result.assistant_message_id).body = response
                         if event.id == "S02-10":
-                            response += " I’ve recorded that you got inside. Staff still need to verify the access setup."
+                            response += " Iâ€™ve recorded that you got inside. Staff still need to verify the access setup."
                             session.get(Message, result.assistant_message_id).body = response
                         if event.id == "S02-09" and "refer_keybox" in self.actions:
-                            response = ("The authorized backup key box referral is recorded. Follow Guest Communication’s verified instructions "
+                            response = ("The authorized backup key box referral is recorded. Follow Guest Communicationâ€™s verified instructions "
                                         "and confirm whether you can get inside. Keep the access request open until entry is confirmed.")
                             session.get(Message, result.assistant_message_id).body = response
                         for ticket in result.tickets:
@@ -321,7 +321,7 @@ class ReplayRun:
             evidence.append("S04-03: post-estimate guest report supports tracking ongoing impact; restoration remains unverified.")
         return IncidentRelationship(
             id=f"building-{notice.building_id}-central-heat", scope="building",
-            title="Juniper Court front building · central heating and hot water",
+            title="Juniper Court front building Â· central heating and hot water",
             status="open", unit_ids=sorted({row.unit_ids[0] for row in matches}),
             building_id=notice.building_id,
             confirmed_reservations=sorted(confirmed), potentially_affected_reservations=sorted(potential),
@@ -470,3 +470,69 @@ class ScenarioLab:
     def close(self):
         for run in self.runs.values():
             run.dispose()
+
+
+class DurableScenarioLab(ScenarioLab):
+    """Store ordered replay commands in PostgreSQL and reconstruct temporary state per request."""
+
+    def __init__(self, folder, snapshot, engine, sessions):
+        super().__init__(folder, snapshot, engine)
+        self.sessions = sessions
+
+    def start(self, scenarios):
+        if self.snapshot is None:
+            raise OperationError("Synthetic replay is unavailable", 409)
+        run_id = uuid4().hex
+        with self.sessions.begin() as session:
+            lock_writes(session)
+            runs = list(session.scalars(select(DeploymentState).where(DeploymentState.key.like("replay:%"))))
+            now = int(datetime.now(UTC).timestamp())
+            active = [row for row in runs if row.value["until"] > now]
+            if len(active) >= 12:
+                raise OperationError("The daily demo replay capacity has been reached", 409)
+            for row in runs:
+                if row.value["until"] <= now:
+                    session.delete(row)
+            value = {"scenarios": scenarios, "commands": [], "digest": self.snapshot.digest, "until": now + 86400}
+            initial = self._reconstruct(run_id, value, "state", None)[0]
+            session.add(DeploymentState(key=f"replay:{run_id}", value=value))
+            return initial
+
+    def _reconstruct(self, run_id, value, kind, action):
+        # The request owns its SQLite materialization. Concurrent reads never share a path.
+        from tempfile import TemporaryDirectory
+
+        with TemporaryDirectory(dir=self.folder, prefix="run-") as folder:
+            run = ReplayRun(Path(folder), self.snapshot, self.engine, value["scenarios"], run_id)
+            try:
+                commands = [] if kind == "reset" else list(value["commands"])
+                for past_kind, past_action in commands:
+                    if past_kind == "next":
+                        run.advance(past_action)
+                    else:
+                        run.add_action(past_action)
+                if kind == "next":
+                    before = len(run.outcomes)
+                    run.advance(action)
+                    if len(run.outcomes) != before:
+                        commands.append(["next", run.outcomes[-1].event_id])
+                elif kind == "action":
+                    run.add_action(action)
+                    commands.append(["action", action])
+                return run.state(), commands
+            finally:
+                run.dispose()
+
+    def operation(self, run_id, kind, action=None):
+        with self.sessions.begin() as session:
+            if kind != "state":
+                lock_writes(session)
+            row = session.get(DeploymentState, f"replay:{run_id}")
+            if row is None or row.value["until"] <= int(datetime.now(UTC).timestamp()):
+                raise OperationError("Replay run not found or expired", 404)
+            if self.snapshot is None or row.value["digest"] != self.snapshot.digest:
+                raise OperationError("Replay fixture changed. Start a new run.", 409)
+            state, commands = self._reconstruct(run_id, row.value, kind, action)
+            if kind != "state":
+                row.value = {**row.value, "commands": commands}
+            return state

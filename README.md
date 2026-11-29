@@ -168,6 +168,8 @@ requirements.txt       Python dependencies
 
 ## Installation
 
+For controlled cloud hosting, see the [Vercel Hobby and Neon Free walkthrough](docs/vercel-deployment.md).
+
 Use Python 3.11 or newer for the async voice relay. The Windows verification used Python 3.14.3 and Node 22. Node is needed only for its tests. Obtain the public release directory first. Once the remote exists, use its actual GitHub clone URL.
 
 **Windows PowerShell**

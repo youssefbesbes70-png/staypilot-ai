@@ -2,6 +2,8 @@ import io
 import json
 import re
 import wave
+from time import time
+from uuid import uuid4
 
 from fastapi import APIRouter, Request, Response, WebSocket, WebSocketDisconnect
 from websockets.exceptions import WebSocketException
@@ -9,7 +11,8 @@ from sqlalchemy import select
 from starlette.concurrency import run_in_threadpool
 
 from ..agents.grounding import PRIVATE
-from ..models import Message
+from ..models import DeploymentState, Message
+from ..database import lock_writes
 from ..services.audit_service import record
 from ..services.operations_errors import OperationError
 from .support import guest_reservation, latest
@@ -84,30 +87,61 @@ def voice_status(request: Request):
     return {"available": request.app.state.partners.configuration_status("gradium") == "configured"}
 
 
+def voice_lease(factory, key, owner, *, release=False):
+    with factory.begin() as session:
+        lock_writes(session)
+        row = session.get(DeploymentState, key)
+        if release:
+            if row and row.value["owner"] == owner:
+                session.delete(row)
+            return
+        if row and row.value["until"] > time():
+            return False
+        value = {"owner": owner, "until": time() + 60}
+        if row:
+            row.value = value
+        else:
+            session.add(DeploymentState(key=key, value=value))
+        return True
+
+
+def voice_stay_id(socket):
+    with socket.app.state.session_factory() as session:
+        return guest_reservation(socket, session).id
+
+
 @router.websocket("/stream")
 async def voice_stream(socket: WebSocket):
-    scheme = "https" if socket.url.scheme == "wss" else "http"
+    scheme = "https" if socket.url.scheme == "wss" or socket.app.state.hosted else "http"
     if socket.headers.get("origin") != f"{scheme}://{socket.headers.get('host')}":
         await socket.close(code=1008)
         return
     partners = socket.app.state.partners
     try:
-        with socket.app.state.session_factory() as session:
-            reservation_id = guest_reservation(socket, session).id
+        reservation_id = await run_in_threadpool(voice_stay_id, socket)
         partners.require("gradium")
     except OperationError:
         await socket.close(code=1008)
         return
+    factory = socket.app.state.session_factory
+    persistent = factory.kw["bind"].dialect.name == "postgresql"
     key = (id(socket.app), reservation_id)
-    if key in active_streams:
+    lease = f"voice:{reservation_id}"
+    owner = uuid4().hex
+    if persistent:
+        acquired = await run_in_threadpool(voice_lease, factory, lease, owner)
+    else:
+        acquired = key not in active_streams
+        if acquired:
+            active_streams.add(key)
+    if not acquired:
         await socket.close(code=1008)
         return
-    active_streams.add(key)
     try:
         await socket.accept()
         if await relay_voice(socket, partners.settings["GRADIUM_API_KEY"]):
-            partners.observed("gradium", "verified")
-            partners.observed("gradium_stt", "verified")
+            await run_in_threadpool(partners.observed, "gradium", "verified")
+            await run_in_threadpool(partners.observed, "gradium_stt", "verified")
             await run_in_threadpool(store_voice_event, socket, "voice_transcribed")
         await socket.close()
     except WebSocketDisconnect:
@@ -119,7 +153,10 @@ async def voice_stream(socket: WebSocket):
         except (WebSocketDisconnect, OSError):
             pass
     finally:
-        active_streams.discard(key)
+        if persistent:
+            await run_in_threadpool(voice_lease, factory, lease, owner, release=True)
+        else:
+            active_streams.discard(key)
 
 
 def store_voice_event(request, kind):

@@ -3,9 +3,11 @@ from datetime import datetime
 from os import getenv
 from pathlib import Path
 from secrets import token_urlsafe
+from hmac import digest
 from tempfile import TemporaryDirectory
 
 from fastapi import FastAPI, Request
+from sqlalchemy import select
 from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
@@ -16,7 +18,7 @@ from .arbio_schemas import Snapshot
 from .agents.provider import GeminiProvider, Settings
 from .database import initialize_database, make_engine, make_session_factory
 from .import_arbio import snapshot_path
-from .models import operation_time
+from .models import Reservation, operation_time
 from .operations_migration import migrate_operations
 from .routers.health import router
 from .routers.arbio import router as arbio_router
@@ -31,32 +33,53 @@ from .routers.playbook import router as playbook_router
 from .services.context_service import ContextService
 from .services.operations_errors import OperationError
 from .services.playbook_engine import PlaybookEngine, load_playbook
-from .services.scenario_replay import ScenarioLab
+from .services.scenario_replay import ScenarioLab, DurableScenarioLab
+from .deployment_access import DeploymentAccess
+from .seed import seed_demo
 
 
-def create_app(db_path: Path | None = None, arbio_path: Path | None = None, llm_provider=None) -> FastAPI:
+def create_app(db_path: Path | None = None, arbio_path: Path | None = None, llm_provider=None, *, require_hosted=False) -> FastAPI:
+    hosted = require_hosted or getenv("VERCEL") == "1" or bool(getenv("STAYPILOT_DEMO_PASSWORD"))
+    password = getenv("STAYPILOT_DEMO_PASSWORD", "")
+    if hosted and (len(password) < 32 or not getenv("DATABASE_URL") or db_path is not None):
+        raise RuntimeError("Hosted demo requires PostgreSQL and a random STAYPILOT_DEMO_PASSWORD of at least 32 characters")
+
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         engine = make_engine(db_path if db_path is not None else database_path())
         try:
+            if hosted and (engine.url.query.get("sslmode") not in {"require", "verify-ca", "verify-full"}):
+                raise RuntimeError("Hosted DATABASE_URL must require TLS")
             initialize_database(engine)
             migrate_operations(engine)
             app.state.session_factory = make_session_factory(engine)
-            app.state.playbook_engine = PlaybookEngine(load_playbook())
+            path = arbio_path if arbio_path is not None and not hosted else snapshot_path()
+            snapshot = Snapshot.model_validate_json(path.read_bytes()) if path.is_file() else None
             app.state.context_service = ContextService()
+            if hosted:
+                allowed = set(app.state.context_service.demo_references)
+                if snapshot:
+                    allowed.update(row.id for row in snapshot.reservations)
+                with app.state.session_factory() as session:
+                    if session.scalar(select(Reservation.id).where(Reservation.reference.not_in(allowed)).limit(1)):
+                        raise RuntimeError("Hosted demo requires a dedicated synthetic database")
+            if engine.dialect.name == "postgresql":
+                with app.state.session_factory() as session:
+                    seed_demo(session)
+            app.state.hosted = hosted
+            app.state.playbook_engine = PlaybookEngine(load_playbook())
             app.state.gemini_provider = llm_provider if llm_provider is not None else GeminiProvider(Settings.load())
-            app.state.partners = Partners()
-            app.state.demo_guest_token = token_urlsafe(32)
-            app.state.demo_staff_token = token_urlsafe(32)
+            app.state.partners = Partners(sessions=app.state.session_factory if engine.dialect.name == "postgresql" else None)
+            app.state.demo_guest_token = digest(password.encode(), b"staypilot-guest", "sha256").hex() if hosted else token_urlsafe(32)
+            app.state.demo_staff_token = digest(password.encode(), b"staypilot-staff", "sha256").hex() if hosted else token_urlsafe(32)
             clock = getenv("STAYPILOT_DEMO_CLOCK")
             app.state.demo_clock = datetime.fromisoformat(clock) if clock else None
             app.state.synthetic_analytics = getenv("STAYPILOT_SYNTHETIC_ANALYTICS") == "true"
             if app.state.demo_clock and app.state.demo_clock.utcoffset() is None:
                 raise ValueError("STAYPILOT_DEMO_CLOCK requires an explicit UTC offset")
-            path = arbio_path if arbio_path is not None else snapshot_path()
-            snapshot = Snapshot.model_validate_json(path.read_bytes()) if path.is_file() else None
             with TemporaryDirectory(prefix="staypilot-replay-") as folder:
-                lab = ScenarioLab(Path(folder), snapshot, app.state.playbook_engine)
+                lab = (DurableScenarioLab(Path(folder), snapshot, app.state.playbook_engine, app.state.session_factory)
+                       if engine.dialect.name == "postgresql" else ScenarioLab(Path(folder), snapshot, app.state.playbook_engine))
                 app.state.scenario_lab = lab
                 try:
                     yield
@@ -98,7 +121,7 @@ def create_app(db_path: Path | None = None, arbio_path: Path | None = None, llm_
         if request.url.path == "/api/playbook/evaluate":
             return JSONResponse(
                 status_code=422,
-                content={"detail": "Provide a positive reservation ID and a message of 1–2000 characters."},
+                content={"detail": "Provide a positive reservation ID and a message of 1ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“2000 characters."},
             )
         if request.url.path in {"/api/conversations/process", "/api/agent/process", "/api/guest/support/messages"} or request.url.path.endswith("/reply"):
             return JSONResponse(
@@ -119,7 +142,7 @@ def create_app(db_path: Path | None = None, arbio_path: Path | None = None, llm_
     def guest_demo(request: Request) -> FileResponse:
         response = FileResponse(FRONTEND_DIR / "guest" / "index.html", media_type="text/html")
         response.set_cookie(demo_cookie_name(request), request.app.state.demo_guest_token,
-                            httponly=True, samesite="strict", path="/api/guest")
+                            httponly=True, secure=hosted, samesite="strict", path="/api/guest")
         return response
 
     @app.get("/demo", include_in_schema=False)
@@ -132,13 +155,15 @@ def create_app(db_path: Path | None = None, arbio_path: Path | None = None, llm_
             FRONTEND_DIR / "operations" / "index.html", media_type="text/html"
         )
         response.set_cookie(staff_cookie_name(request), request.app.state.demo_staff_token,
-                            httponly=True, samesite="strict", path="/api/support")
+                            httponly=True, secure=hosted, samesite="strict", path="/api/support")
         response.set_cookie(staff_cookie_name(request), request.app.state.demo_staff_token,
-                            httponly=True, samesite="strict", path="/api/operations/cases")
+                            httponly=True, secure=hosted, samesite="strict", path="/api/operations/cases")
         response.set_cookie(staff_cookie_name(request), request.app.state.demo_staff_token,
-                            httponly=True, samesite="strict", path="/api/operations/analytics")
+                            httponly=True, secure=hosted, samesite="strict", path="/api/operations/analytics")
         return response
 
+    if hosted:
+        app.add_middleware(DeploymentAccess, password=password)
     return app
 
 

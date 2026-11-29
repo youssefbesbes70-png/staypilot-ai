@@ -5,9 +5,10 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from fastapi import APIRouter, Depends, Request
 from pydantic import Field
-from sqlalchemy import select, text
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from ..database import lock_writes, provider_lock
 from ..models import CaseEvidence, OperationalCase, RelocationOffer, Reservation, utc_now
 from ..playbook_schemas import StrictModel
 from ..services.alternative_apartments import alternatives
@@ -76,9 +77,9 @@ def research_case(case_id: int, payload: ResearchRequest, request: Request, sess
                           request.app.state.demo_staff_token.encode()):
         raise OperationError("Open the local operations workspace to request research.", 403)
     partners = request.app.state.partners
-    if not partners.research_lock.acquire(blocking=False):
-        raise OperationError("Public research is already in progress. Try again shortly.", 409)
-    try:
+    with provider_lock(session.get_bind(), partners.research_lock, 1990202603) as acquired:
+        if not acquired:
+            raise OperationError("Public research is already in progress. Try again shortly.", 409)
         with session.begin():
             case = get_case(session, case_id)
             reservation = session.get(Reservation, case.reservation_id)
@@ -95,8 +96,6 @@ def research_case(case_id: int, payload: ResearchRequest, request: Request, sess
             record(session, "external_research_completed", "Retrieved public sources for staff verification.",
                    case_id=case.id, reservation_id=case.reservation_id, purpose=payload.purpose)
             return {"case_reference": case.reference, **result, "cached": False}
-    finally:
-        partners.research_lock.release()
 
 
 @router.post("/{case_id}/actions")
@@ -105,7 +104,7 @@ def act(case_id: int, payload: CaseAction, request: Request, session: Database):
                           request.app.state.demo_staff_token.encode()):
         raise OperationError("Open the local operations workspace before recording case actions", 403)
     with session.begin():
-        session.execute(text("BEGIN IMMEDIATE"))
+        lock_writes(session)
         case = get_case(session, case_id)
         reservation = session.get(Reservation, case.reservation_id)
         key = f"staff:{payload.request_id}"

@@ -3,8 +3,11 @@ from threading import Lock
 from os import environ
 
 import httpx2
+from sqlalchemy.exc import SQLAlchemyError
 
 from .config import PROJECT_ROOT
+from .database import lock_writes
+from .models import DeploymentState
 from .services.operations_errors import OperationError
 
 
@@ -22,7 +25,8 @@ def partner_settings():
 
 
 class Partners:
-    def __init__(self, settings=None):
+    def __init__(self, settings=None, *, sessions=None):
+        self.sessions = sessions
         self.settings = partner_settings() if settings is None else settings
         self.statuses = {}
         self.lock = Lock()
@@ -44,13 +48,32 @@ class Partners:
             raise OperationError("This integration is unavailable. Core support is still available.", 503)
 
     def observed(self, name, result):
+        if self.sessions is not None:
+            try:
+                with self.sessions.begin() as session:
+                    lock_writes(session)
+                    row = session.get(DeploymentState, "partner_observations")
+                    if row:
+                        row.value = {**row.value, name: result}
+                    else:
+                        session.add(DeploymentState(key="partner_observations", value={name: result}))
+            except SQLAlchemyError:
+                pass  # Observability must not override provider fallback.
+            return
         with self.lock:
             self.statuses[name] = result
 
+    def observations(self):
+        if self.sessions is not None:
+            with self.sessions() as session:
+                row = session.get(DeploymentState, "partner_observations")
+                return row.value if row else {}
+        with self.lock:
+            return dict(self.statuses)
+
     def status(self, name):
         base = self.configuration_status(name)
-        with self.lock:
-            return self.statuses.get(name, base) if base == "configured" else base
+        return self.observations().get(name, base) if base == "configured" else base
 
     def post(self, name, url, **kwargs):
         self.require(name)

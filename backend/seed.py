@@ -1,7 +1,8 @@
 
-from sqlalchemy import select, text
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from .database import lock_writes
 from .config import database_path
 from .database import initialize_database, make_engine
 from .models import Reservation, Unit
@@ -15,7 +16,7 @@ def seed_demo(session: Session) -> tuple[int, int]:
     fixtures = (source.reservation, synthetic.reservation)
     references = [fixture.reference for fixture in fixtures]
     with session.begin():
-        session.execute(text("BEGIN IMMEDIATE"))
+        lock_writes(session)
         existing = {
             row.reference: row
             for row in session.scalars(select(Reservation).where(Reservation.reference.in_(references)))
