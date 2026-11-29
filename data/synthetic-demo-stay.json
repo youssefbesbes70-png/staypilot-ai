@@ -1,0 +1,13 @@
+{
+  "source": "synthetic_demo",
+  "same_unit_as": "rsv-demo-juniper-a",
+  "reservation": {
+    "reference": "rsv-demo-juniper-b",
+    "check_in": "2026-12-12",
+    "check_out": "2026-12-14",
+    "check_in_time": "15:00",
+    "check_out_time": "11:00",
+    "guest_count": 1,
+    "timezone": "Europe/Berlin"
+  }
+}

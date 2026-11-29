@@ -1,0 +1,39 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StayPilot AI · Arbio challenge demo</title>
+<style>
+:root{color-scheme:light;font:16px/1.55 system-ui,sans-serif;color:#121212;background:#f5f6f0}
+*{box-sizing:border-box} body{margin:0}
+main{max-width:70rem;margin:auto;padding:clamp(1rem,5vw,3rem)}
+.brand{font-weight:700;letter-spacing:-.03em}
+h1{font-size:clamp(3.1rem,7.5vw,5.6rem);font-weight:600;line-height:.98;letter-spacing:-.075em;margin:1.2rem 0 1rem}
+.intro{max-width:37rem;font-size:clamp(1rem,2vw,1.3rem);color:#484c43}
+.links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin:2.1rem 0}
+a{display:block;color:inherit;background:white;border:1px solid #ccd1c4;border-radius:1.25rem;text-decoration:none;padding:1.4rem}
+a:hover{border-color:#151912}
+a.start{display:inline-block;background:#ddf299;border-color:#a4b468;border-radius:999px;font-weight:650;padding:.85rem 1.4rem;margin:.3rem 0 0}
+a:focus-visible{outline:3px solid #5c7827;outline-offset:3px}
+a span{font-size:1.2rem;font-weight:650} a p{margin:.45rem 0 0;color:#484c43}
+footer{color:#484c43;font-size:.9rem}
+@media(max-width:45rem){.links{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">StayPilot AI · Synthetic operations demo</div>
+  <h1>From guest complaint<br>to coordinated resolution.</h1>
+  <p class="intro">Guests can type or dictate to the concierge and see the transcript as they speak. Operations can review the same conversation, follow changes in priority, and see when several stays may share an infrastructure problem.</p>
+  <a class="start" href="/guest/demo?support=1">Start demo →</a>
+  <div class="links">
+    <a href="/guest/demo?support=1"><span>Guest Concierge →</span><p>Try voice troubleshooting or report two issues and track each request.</p></a>
+    <a href="/operations#inbox"><span>Human Copilot →</span><p>Review the conversation, take ownership and edit a reply before sending it.</p></a>
+    <a href="/operations#scenario-lab"><span>Operations Intelligence →</span><p>Replay a building-wide heating incident and see why a separate boiler stays separate.</p></a>
+  </div>
+  <footer>Integrated technologies include Gemini, Gradium, Tavily and ClickHouse. Open Operations to check their current status. Guest replies stay inside the local demo.</footer>
+</main>
+</body>
+</html>

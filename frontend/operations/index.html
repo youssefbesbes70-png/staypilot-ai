@@ -1,0 +1,1244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Operations | StayPilot AI</title>
+<link rel="stylesheet" href="/operations-assets/workspace.css">
+<script defer src="/operations-assets/case-workspace.js?v=partners"></script>
+<script defer src="/operations-assets/partner-workspace.js"></script>
+<script defer src="/operations-assets/workspace.js?v=partners"></script>
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #121212; --muted: #555; --line: #dadcd2; --brand: #ddf299;
+    --surface: #fff; --canvas: #f3f3ef;
+    font: 16px/1.55 "Neue Haas Grotesk Display Pro", system-ui, sans-serif;
+    color: var(--ink); background: var(--canvas);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  header { background: var(--surface); border-bottom: 1px solid var(--line); }
+  .frame { width: min(100% - 2rem, 76rem); margin-inline: auto; }
+  nav { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; padding-block: 1rem; }
+  nav strong { margin-right: auto; letter-spacing: -.04em; font-size: 1.2rem; }
+  a { color: inherit; text-underline-offset: .25em; text-decoration-color: #627436; }
+  :focus-visible { outline: 2px solid #56721d; outline-offset: 3px; }
+  main { padding-block: clamp(1.4rem, 4vw, 2.5rem); }
+  h1, h2, h3, p { margin-top: 0; }
+  h1 { font-size: clamp(2.3rem, 6vw, 4rem); letter-spacing: -.065em; line-height: 1.05; font-weight: 610; margin-bottom: .65rem; }
+  h2 { font-size: 1.35rem; letter-spacing: -.025em; margin-bottom: .45rem; }
+  h3 { font-size: 1.05rem; margin-bottom: .35rem; line-height: 1.35; }
+  p { color: var(--muted); margin-bottom: .75rem; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; gap: 1rem; margin-top: 1.75rem; }
+  .panel { min-width: 0; padding: clamp(1rem, 3vw, 1.6rem); background: var(--surface); border: 1px solid var(--line); border-radius: 1.25rem; }
+  .tester { border-top: .4rem solid var(--brand); }
+  .filters { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: .6rem; }
+  label { display: grid; gap: .35rem; margin-bottom: .7rem; font-size: .88rem; font-weight: 650; }
+  input, select, textarea { width: 100%; min-width: 0; border: 1px solid #aeb1a4; color: inherit; background: white; border-radius: .6rem; padding: .65rem .7rem; font: inherit; font-weight: 450; }
+  textarea { min-height: 7rem; resize: vertical; }
+  button { border: 1px solid transparent; border-radius: 99rem; padding: .58rem 1rem; font: inherit; font-weight: 650; cursor: pointer; background: var(--brand); color: var(--ink); }
+  button:hover:enabled { background: #cee786; }
+  button:disabled { opacity: .5; cursor: default; }
+  details, article { padding: .8rem .9rem; border: 1px solid var(--line); border-radius: .7rem; margin-bottom: .55rem; }
+  summary { cursor: pointer; font-weight: 650; }
+  .tags { display: flex; flex-wrap: wrap; gap: .3rem; margin: .4rem 0 .55rem; }
+  .tag { font-size: .75rem; line-height: 1.45; border-radius: 99rem; padding: .15rem .55rem; background: #edf0e6; }
+  .tag.urgent { background: #f9dfd9; color: #7b2516; }
+  .tag.high { background: #faedcd; color: #65460a; }
+  .tag.source { background: #e2eed0; }
+  ul { padding-left: 1.25rem; margin: .35rem 0 .7rem; }
+  .error { color: #992f1b; }
+  #test-status { margin-top: .75rem; }
+  [hidden] { display: none !important; }
+  .console-nav { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1.35rem 0; }
+  .console-nav button { background: var(--surface); border-color: var(--line); padding-inline: .9rem; }
+  .console-nav button[aria-current="page"] { background: var(--ink); color: white; border-color: var(--ink); }
+  .console-nav button:hover:not([aria-current="page"]) { background: var(--brand); }
+  .workspace { display: grid; gap: 1rem; }
+  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: .65rem; }
+  .metric { border: 1px solid var(--line); border-radius: .8rem; padding: .75rem; text-align: left; background:#f8f9f4; }
+  .metric strong { display: block; font-size: 1.8rem; letter-spacing: -.05em; }
+  .metric span { display: block; color: var(--muted); font-size: .85rem; }
+  .operations-list { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 1rem; align-items: start; }
+  .operations-list article { margin: .55rem 0 0; }
+  .operations-list article p { margin-bottom: .4rem; }
+  .operations-list article button { padding: .34rem .8rem; }
+  .detail form { border-top: 1px solid var(--line); padding-top: .85rem; margin-top: .85rem; }
+  .detail form h3 { margin-bottom: .65rem; }
+  .detail form label.check { display: flex; align-items: center; gap: .55rem; }
+  .detail input[type="checkbox"] { width: auto; accent-color: #56721d; }
+  .scenario { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 1rem; }
+  .scenario-output { min-width: 0; overflow-wrap: anywhere; }
+  .event-title { font-weight: 650; overflow-wrap: anywhere; }
+  .event-meta { font-size: .8rem; color: var(--muted); }
+  .notice { margin: .6rem 0; }
+  .lab-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: .75rem; }
+  .lab-clock { background: var(--brand); border-radius: .65rem; padding: .5rem .75rem; font-weight: 650; }
+  .lab-actions { display: flex; flex-wrap: wrap; gap: .45rem; margin: .6rem 0; }
+  .lab-actions button.secondary { background: var(--surface); border-color: var(--line); }
+  .lab-building { background: #f3f8e8; border: 1px solid #a3b86c; border-left: .4rem solid #73952f; }
+  .lab-branch { margin-left: 1rem; border-left: .2rem solid #a3b86c; padding-left: .8rem; }
+  .lab-updates { max-height: 26rem; overflow: auto; }
+  .lab-step { padding: .55rem .1rem; border-bottom: 1px solid var(--line); }
+  .lab-step:last-child { border-bottom: 0; }
+  .lab-step p { margin: .15rem 0; }
+  .lab-id { overflow-wrap: anywhere; font-size: .83rem; }
+  .lab-progress { width:100%; height:.55rem; display:block; margin-bottom:.6rem; accent-color:#628226; }
+  .relationship-group { margin-bottom:1rem; }
+  .relationship-children { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 10rem),1fr)); gap:.6rem; border-top:2px solid #a3b86c; padding-top:.7rem; }
+  .relationship-children .lab-branch { margin:0; }
+  .relationship-group article p:last-child { margin-bottom:0; }
+  .lab-live-groups { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 16rem),1fr)); gap:.6rem; }
+  @media (max-width: 52rem) { .operations-list, .scenario { grid-template-columns: 1fr; } }
+  @media (max-width: 52rem) { .layout { grid-template-columns: 1fr; } .tester { grid-row: 1; } }
+  @media (max-width: 27rem) { .filters { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <nav class="frame" aria-label="StayPilot">
+    <strong>StayPilot AI</strong><a href="/guest/demo">Guest reservation</a><a href="/docs">API docs</a>
+  </nav>
+</header>
+<main class="frame">
+  <h1>Operations</h1>
+  <p>Manage guest reports, maintenance work, and shared apartment incidents.</p>
+  <nav class="console-nav" aria-label="Operations sections">
+    <button type="button" data-pane="overview" aria-current="page">Overview</button>
+    <button type="button" data-pane="inbox">Inbox</button>
+    <button type="button" data-pane="tickets">Tickets</button>
+    <button type="button" data-pane="cases">Cases</button>
+    <button type="button" data-pane="analytics">Analytics</button>
+    <button type="button" data-pane="incidents">Incidents</button>
+    <button type="button" data-pane="playbook">Playbook</button>
+    <button type="button" data-pane="activity">Activity</button>
+    <button type="button" data-pane="scenario-lab">Scenario Lab</button>
+    <button type="button" data-pane="ai-agent">AI Agent</button>
+  </nav>
+  <div class="workspace" id="pane-overview">
+    <section class="panel" aria-labelledby="summary-title">
+      <h2 id="summary-title">Work summary</h2>
+      <div class="metrics" id="metrics" aria-live="polite">Loading metrics…</div>
+      <div class="metrics" id="attention-metrics"></div>
+    </section>
+    <div class="operations-list">
+      <section class="panel"><h2>Needs attention</h2><div id="overview-attention">Loading queue…</div></section>
+      <section class="panel"><h2>Recent activity</h2><div id="overview-activity">Loading activity…</div></section>
+    </div>
+    <section class="panel"><h2>Active work by team</h2><div class="metrics" id="team-workload"></div></section>
+  </div>
+  <div class="inbox-grid" id="pane-inbox" hidden>
+    <section class="panel inbox-list">
+      <h2>Inbox</h2>
+      <label>Search conversations<input type="search" id="inbox-search" placeholder="Reservation, unit or message"></label>
+      <label>Support state<select id="inbox-filter"><option value="">All conversations</option><option value="queued">Needs human support</option><option value="human">Human-owned</option><option value="ai">Concierge</option></select></label>
+      <div id="inbox-list" aria-live="polite">Loading inbox…</div>
+    </section>
+    <section class="panel inbox-thread" aria-labelledby="thread-title">
+      <h2 id="thread-title">Conversation</h2>
+      <div id="inbox-head">Select a conversation to view its messages.</div>
+      <div id="inbox-messages" class="inbox-messages" aria-label="Conversation transcript"></div>
+      <form id="inbox-compose" hidden>
+        <label>Human reply<textarea id="inbox-draft" required maxlength="2000" placeholder="Review and edit your reply before sending."></textarea></label>
+        <button type="submit">Send human reply</button>
+      </form>
+      <p id="inbox-status" role="status"></p>
+    </section>
+    <section class="panel inbox-copilot">
+      <h2>Support copilot</h2>
+      <button type="button" id="inbox-copilot" disabled>Refresh copilot suggestion</button>
+      <div id="inbox-brief">Select a conversation to see the available context.</div>
+    </section>
+  </div>
+  <div class="operations-list" id="pane-tickets" hidden>
+    <section class="panel"><h2>Tickets</h2>
+      <div class="filters"><label>Status<select id="ticket-filter-status"><option value="">All statuses</option><option value="assigned">Assigned</option><option value="escalated">Escalated</option><option value="in_progress">In progress</option><option value="waiting_for_guest">Waiting for guest</option><option value="resolved">Resolved</option></select></label>
+      <label>Priority<select id="ticket-filter-priority"><option value="">All priorities</option><option value="urgent">Urgent</option><option value="high">High</option><option value="normal">Normal</option></select></label></div>
+      <div id="ticket-list" aria-live="polite"></div></section>
+    <section class="panel detail"><h2>Ticket details</h2><div id="ticket-detail">Choose a ticket to inspect it.</div></section>
+  </div>
+  <div class="workspace" id="pane-analytics" hidden>
+    <section class="panel"><h2>Technology partners</h2><div class="metrics" id="partner-status" aria-live="polite"></div></section>
+    <section class="panel"><h2>ClickHouse analytics</h2>
+      <p>Historical events for this isolated demo. Live work remains in the Operations views.</p>
+      <button type="button" id="analytics-sync">Sync demo events</button>
+      <p id="analytics-status" role="status"></p>
+      <div id="analytics-metrics" class="metrics"></div>
+      <div id="analytics-breakdowns"></div>
+    </section>
+  </div>
+  <div class="operations-list" id="pane-cases" hidden>
+    <section class="panel"><h2>Operational cases</h2><div id="case-list" aria-live="polite"></div></section>
+    <section class="panel detail"><h2>Case decisions</h2><div id="case-detail" aria-live="polite">Choose a case to inspect its evidence and options.</div></section>
+  </div>
+  <div class="operations-list" id="pane-incidents" hidden>
+    <section class="panel"><h2>Incidents</h2><div id="incident-list" aria-live="polite"></div></section>
+    <section class="panel detail"><h2>Incident details</h2><div id="incident-detail">Choose an incident to inspect it.</div></section>
+  </div>
+  <section class="panel" id="pane-activity" hidden>
+    <h2>Activity</h2><div id="activity-list" aria-live="polite"></div>
+  </section>
+  <div class="workspace" id="pane-ai-agent" hidden>
+    <section class="panel tester">
+      <h2>AI Agent</h2>
+      <p id="agent-provider" role="status">Checking model configuration…</p>
+      <div class="operations-list">
+        <form id="agent-form">
+          <label>Find a reservation<input id="agent-stay-search" type="search" placeholder="Apartment, date or reservation reference"></label>
+          <label>Agent reservation<select id="agent-stay" required disabled></select></label>
+          <label>Conversation<select id="agent-thread" required><option value="latest">Continue latest open conversation</option></select></label>
+          <label>Agent guest message<textarea id="agent-message" required maxlength="2000" placeholder="The shower water is absolutely freezing after ten minutes."></textarea></label>
+          <button id="agent-send" disabled>Process guest message</button>
+          <p id="agent-clock"></p>
+          <p id="agent-status" class="notice" role="status"></p>
+        </form>
+        <div aria-label="Agent conversation">
+          <h3>Conversation</h3>
+          <div id="agent-transcript" class="lab-updates">Choose a conversation to inspect it.</div>
+          <h3>Guest reply</h3>
+          <div id="agent-reply" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+    <div class="operations-list">
+      <section class="panel"><h2>Decision and actions</h2><div id="agent-decisions">Process a message to see the decision.</div></section>
+      <section class="panel"><h2>Support copilot</h2><button type="button" id="agent-copilot" disabled>Generate copilot brief</button><div id="agent-brief" aria-live="polite"></div></section>
+    </div>
+    <details class="panel" aria-labelledby="scenario-title">
+      <summary id="scenario-title">Deterministic processor test</summary>
+      <div class="scenario">
+        <form id="scenario-form">
+          <label>Scenario reservation<select id="scenario-stay" required disabled></select></label>
+          <label>Example message<select id="scenario-example"><option value="">Choose an example</option></select></label>
+          <label>Scenario guest message<textarea id="scenario-message" maxlength="2000" required></textarea></label>
+          <button id="scenario-submit" disabled>Process message</button>
+        </form>
+        <div class="scenario-output">
+          <p id="scenario-status" class="notice" role="status">Loading demo reservations…</p>
+          <div id="scenario-results"></div>
+        </div>
+      </div>
+    </details>
+  </div>
+  <div class="workspace" id="pane-scenario-lab" hidden>
+    <section class="panel tester" aria-labelledby="lab-title">
+      <div class="lab-header">
+        <div><h2 id="lab-title">Scenario Lab</h2><p id="lab-data">Checking official dataset…</p></div>
+        <div class="lab-clock" id="lab-clock" hidden></div>
+      </div>
+      <label>Scenario <select id="lab-scenario" disabled></select></label>
+      <p id="lab-description"></p>
+      <div class="lab-actions">
+        <button type="button" id="lab-start" disabled>Start replay</button>
+        <button type="button" id="lab-next" disabled>Next event</button>
+        <button type="button" id="lab-guide" class="secondary" disabled>Advance to next decision</button><small id="lab-conditional-hint"></small>
+        <button type="button" id="lab-reset" class="secondary" disabled>Reset replay</button>
+      </div>
+      <p id="lab-next-summary" class="lab-next-summary" hidden></p>
+      <div id="lab-progress" hidden></div>
+      <div id="lab-simulations" class="lab-actions"></div>
+      <p id="lab-status" role="status"></p>
+    </section>
+    <div class="operations-list">
+      <section class="panel"><h2>Event timeline</h2><div id="lab-events" class="lab-updates">Start a replay to see the events.</div></section>
+      <section class="panel"><h2>Incident relationships</h2><div id="lab-incidents">Start a replay to see triage and links.</div></section>
+    </div>
+    <section class="panel"><h2>Replay work</h2><div id="lab-tickets">Start a replay to see assigned work.</div></section>
+    <section class="panel" id="lab-follow-up-panel" hidden><h2>Follow-up and approvals</h2><div id="lab-follow-up" class="lab-live-groups"></div></section>
+  </div>
+  <div class="layout" id="pane-playbook" hidden>
+    <section class="panel" aria-labelledby="rules-title">
+      <h2 id="rules-title">Playbook Explorer</h2>
+      <div class="filters">
+        <label>Search rules<input type="search" id="search" placeholder="Try Wi-Fi or housekeeping"></label>
+        <label>Category<select id="category"><option value="">All categories</option></select></label>
+      </div>
+      <p id="rule-status" role="status">Loading rules…</p>
+      <div id="rules"></div>
+    </section>
+    <section class="panel tester" aria-labelledby="tester-title">
+      <h2 id="tester-title">Test a guest message</h2>
+      <p>Preview action plans. Evaluation does not create tickets or send messages.</p>
+      <form id="tester">
+        <label>Demo reservation<select id="reservation" required disabled></select></label>
+        <label>Guest message<textarea id="message" required maxlength="2000" placeholder="The bathroom is dirty and the Wi-Fi is not working."></textarea></label>
+        <button id="evaluate" disabled>Evaluate message</button>
+      </form>
+      <p id="test-status" role="status">Loading demo reservations…</p>
+      <div id="plans"></div>
+    </section>
+  </div>
+</main>
+<script>
+  const byId = id => document.getElementById(id);
+  const search = byId("search"), category = byId("category"), reservation = byId("reservation");
+  const button = byId("evaluate"), testStatus = byId("test-status"), ruleStatus = byId("rule-status");
+  const rulesByType = new Map();
+  let rules = [];
+
+  function element(tag, text, className) {
+    const node = document.createElement(tag);
+    if (text) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  }
+  function readable(value) {
+    return value.replace(/^queue:/, "").replaceAll("_", " ").replace(/^./, first => first.toUpperCase());
+  }
+  function tags(...items) {
+    const row = element("div", "", "tags");
+    for (const [label, variant] of items) row.append(element("span", label, "tag " + (variant || "")));
+    return row;
+  }
+  function list(title, entries) {
+    const section = element("div");
+    section.append(element("strong", title));
+    const items = element("ul");
+    for (const entry of entries) items.append(element("li", entry));
+    section.append(items);
+    return section;
+  }
+  async function json(path, options) {
+    const response = await fetch(path, options);
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({}));
+      throw new Error(typeof error.detail === "string" ? error.detail : `Request failed (HTTP ${response.status}).`);
+    }
+    return response.json();
+  }
+  function renderRules() {
+    const query = search.value.trim().toLowerCase().replaceAll("_", " ");
+    const visible = rules.filter(rule => {
+      const haystack = [rule.name, rule.issue_type, rule.category, rule.team, rule.description]
+        .join(" ").toLowerCase().replaceAll("_", " ");
+      return (!category.value || rule.category === category.value) && haystack.includes(query);
+    });
+    ruleStatus.textContent = `${visible.length} of ${rules.length} rules`;
+    byId("rules").replaceChildren(...visible.map(rule => {
+      const item = element("details");
+      item.append(element("summary", rule.name),
+        tags([readable(rule.priority), rule.priority], [readable(rule.team)], [readable(rule.scope)], [rule.category]),
+        element("p", rule.description),
+        list("Escalation", [...rule.escalation_conditions.map(readable), "Team: " + readable(rule.escalation_team)]),
+        list("Resolution criteria", rule.resolution_conditions.map(condition => condition.criterion)),
+        tags(["Source observation", "source"], ["Proposed demo policy"], ["Mentor validation pending"]),
+        element("p", rule.provenance.source_observation),
+        element("p", "Mock outcome: " + readable(rule.provenance.mock_route)),
+        element("p", rule.provenance.source_reference));
+      if (rule.provenance.documented_workflow) item.append(
+        element("strong", "Documented Arbio workflow"),
+        element("p", rule.provenance.documented_workflow),
+        element("p", rule.provenance.documented_reference)
+      );
+      return item;
+    }));
+  }
+  async function loadRules() {
+    try {
+      rules = (await json("/api/playbook")).rules;
+      for (const rule of rules) rulesByType.set(rule.issue_type, rule);
+      for (const name of [...new Set(rules.map(rule => rule.category))].sort()) category.add(new Option(name, name));
+      renderRules();
+    } catch (error) {
+      ruleStatus.textContent = "Could not load rules. " + error.message;
+      ruleStatus.className = "error";
+    }
+  }
+  async function loadReservations() {
+    try {
+      const rows = await json("/api/reservations/demo");
+      if (!rows.length) {
+        testStatus.textContent = "Seed the demo reservations using the README command, then reload.";
+        return;
+      }
+      for (const row of rows) {
+        const label = row.provenance === "synthetic_demo" ? "Synthetic demo" : "Arbio mock";
+        reservation.add(new Option(`${label} · ${row.check_in} to ${row.check_out}`, row.reservation_id));
+      }
+      reservation.disabled = false;
+      button.disabled = false;
+      testStatus.textContent = "";
+    } catch (error) {
+      testStatus.textContent = "Could not load demo reservations. " + error.message;
+      testStatus.className = "error";
+    }
+  }
+  function renderPlan(plan) {
+    const item = element("article");
+    const rule = rulesByType.get(plan.issue_type);
+    item.append(element("h3", rule?.name || readable(plan.issue_type)),
+      tags([readable(plan.priority), plan.priority], [readable(plan.team)], [readable(plan.scope)]),
+      element("p", readable(plan.action)),
+      element("p", [
+        plan.ticket_required ? "Ticket recommended" : "Ticket not recommended",
+        plan.human_approval_required ? "Human approval required" : plan.human_review_required ? "Human review required" : ""
+      ].filter(Boolean).join(" · ")),
+      element("p", plan.guest_response_guidance),
+      list("Decision rationale", plan.rationale),
+      list("Resolution evidence", plan.resolution_conditions.map(condition => condition.criterion)));
+    if (plan.escalation.required) item.append(element("p", "Escalation team: " + readable(plan.escalation.team)));
+    if (plan.missing_information.length) item.append(list("Missing context", plan.missing_information.map(readable)));
+    if (plan.troubleshooting_steps.length) item.append(list("Troubleshooting", plan.troubleshooting_steps));
+    return item;
+  }
+  search.addEventListener("input", renderRules);
+  category.addEventListener("change", renderRules);
+  byId("tester").addEventListener("submit", async event => {
+    event.preventDefault();
+    button.disabled = true;
+    testStatus.className = "";
+    byId("plans").replaceChildren();
+    const message = byId("message").value.trim();
+    testStatus.textContent = "Evaluating…";
+    try {
+      if (!message) throw new Error("Enter a guest message.");
+      const result = await json("/api/playbook/evaluate", {
+        method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({reservation_id: Number(reservation.value), message})
+      });
+      testStatus.textContent = result.plans.length
+        ? `${result.plans.length} action ${result.plans.length === 1 ? "plan" : "plans"}`
+        : "No active issue detected.";
+      byId("plans").replaceChildren(...result.plans.map(renderPlan));
+    } catch (error) {
+      testStatus.textContent = error.message;
+      testStatus.className = "error";
+    } finally {
+      button.disabled = false;
+    }
+  });
+  loadRules();
+  loadReservations();
+
+  const consolePanes = ["overview", "inbox", "tickets", "cases", "analytics", "incidents", "playbook", "activity", "scenario-lab", "ai-agent"];
+  const summaryFields = {
+    total_tickets: "Total tickets", open_tickets: "Active tickets",
+    resolved_tickets: "Resolved tickets", escalated_tickets: "Escalated tickets",
+    active_incidents: "Active incidents", duplicate_work_prevented: "Duplicate work prevented"
+  };
+  const examples = [
+    "The bathroom is dirty and there is no hot water.",
+    "There is no hot water in this apartment.",
+    "The bathroom is still dirty.",
+    "The Wi-Fi works now.",
+    "I want a full refund.",
+    "There is water leaking across the bathroom floor."
+  ];
+  const teams = ["guest_support", "housekeeping", "maintenance", "safety", "billing"];
+  const finished = status => status === "resolved" || status === "closed";
+  const scenarioStay = byId("scenario-stay"), scenarioMessage = byId("scenario-message");
+  const scenarioButton = byId("scenario-submit"), scenarioStatus = byId("scenario-status");
+  const scenarioExample = byId("scenario-example");
+  let pendingScenario = null;
+  let selectedTicket = null, selectedIncident = null;
+
+  function state(node, message, isError = false) {
+    node.replaceChildren(element("p", message, isError ? "error" : ""));
+  }
+  function labelInput(caption, input, className = "") {
+    const label = element("label", caption, className);
+    label.append(input);
+    return label;
+  }
+  function options(values, selected) {
+    const select = element("select");
+    for (const value of values) select.add(new Option(readable(value), value));
+    if (selected) select.value = selected;
+    return select;
+  }
+  function writeJson(path, method, data) {
+    return json(path, {
+      method, headers: {"Content-Type": "application/json"}, body: JSON.stringify(data)
+    });
+  }
+  async function refreshSummary() {
+    const node = byId("metrics");
+    try {
+      const data = await json("/api/operations/summary");
+      node.replaceChildren(...Object.entries(summaryFields).map(([key, label]) => {
+        const pane = key === "active_incidents" ? "incidents" : key === "duplicate_work_prevented" ? "activity" : "tickets";
+        const metric = element("button", "", "metric");
+        metric.type = "button";
+        metric.addEventListener("click", () => {
+          byId("ticket-filter-status").value = key === "escalated_tickets" ? "escalated" : key === "resolved_tickets" ? "resolved" : "";
+          byId("ticket-filter-priority").value = "";
+          showPane(pane);
+        });
+        metric.append(element("strong", String(data[key])), element("span", label));
+        return metric;
+      }));
+      const workload = byId("team-workload");
+      const teams = Object.entries(data.active_workload);
+      if (!teams.length) state(workload, "There are no active assignments.");
+      else workload.replaceChildren(...teams.map(([team, count]) => {
+        const row = element("div", "", "metric");
+        row.append(element("strong", String(count)), element("span", readable(team)));
+        return row;
+      }));
+    } catch (error) {
+      state(node, error.message, true);
+    }
+  }
+  function workTags(row) {
+    if (row.assessment) return tags([readable(row.status)],
+      ["Guest · " + readable(row.assessment.guest_priority), row.assessment.guest_priority],
+      ["Repair · " + readable(row.assessment.repair_priority), row.assessment.repair_priority],
+      [readable(row.assigned_team || "unassigned")]);
+    return tags([readable(row.status)], [readable(row.priority), row.priority],
+      [readable(row.assigned_team || "unassigned")]);
+  }
+  function ticketLabel(row) {
+    return `${row.reference} · ${row.title}`;
+  }
+  function countLabel(count, singular) {
+    return `${count} ${singular}${count === 1 ? "" : "s"}`;
+  }
+  function eventRow(event) {
+    const item = element("article");
+    const ids = [
+      event.ticket_id ? `SP-${String(event.ticket_id).padStart(5, "0")}` : "",
+      event.details.incident_id ? `Incident #${event.details.incident_id}` : "",
+      event.details.rule_id || ""
+    ].filter(Boolean);
+    item.append(
+      element("div", readable(event.event_type), "event-title"),
+      element("p", event.details.explanation || ""),
+      element("div", [stamp(event.created_at) + " Berlin", event.actor, ...ids].join(" · "), "event-meta")
+    );
+    return item;
+  }
+  async function refreshActivity() {
+    const node = byId("activity-list");
+    state(node, "Loading activity…");
+    try {
+      const events = await json("/api/audit");
+      if (!events.length) return state(node, "No activity yet.");
+      node.replaceChildren(...events.map(eventRow));
+    } catch (error) {
+      state(node, error.message, true);
+    }
+  }
+  function actionForm(title, submitLabel, fields, apply) {
+    const form = element("form");
+    const button = element("button", submitLabel);
+    const status = element("p", "", "notice");
+    status.setAttribute("role", "status");
+    form.append(element("h3", title), ...fields, button, status);
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      button.disabled = true;
+      status.classList.remove("error");
+      status.textContent = "Saving…";
+      try {
+        await apply();
+      } catch (error) {
+        status.textContent = error.message;
+        status.classList.add("error");
+      } finally {
+        button.disabled = false;
+      }
+    });
+    return form;
+  }
+  function resolutionForm(row, apply) {
+    const fields = row.required_evidence.map(evidence => {
+      const box = element("input");
+      box.type = "checkbox";
+      box.required = true;
+      box.value = evidence;
+      return {box, label: labelInput(readable(evidence), box, "check")};
+    });
+    const note = element("textarea");
+    note.required = true;
+    note.maxLength = 500;
+    return actionForm("Record resolution", "Resolve with evidence",
+      [...fields.map(field => field.label), labelInput("Verification note", note)],
+      () => apply({evidence: fields.filter(field => field.box.checked).map(field => field.box.value), note: note.value.trim()})
+    );
+  }
+  function renderTicket(row, message = "") {
+    const node = byId("ticket-detail");
+    const headerTags = workTags(row);
+    headerTags.dataset.polledTags = "";
+    node.replaceChildren(
+      element("h3", ticketLabel(row)), headerTags, element("p", row.description),
+      element("p", `Owner: ${readable(row.owner)}`),
+      element("p", `${row.unit_name || `Apartment ${row.unit_id}`} · ${readable(row.scope)} scope`),
+      element("p", `Next: ${readable(row.next_actor)} · ${row.next_action}`)
+    );
+    node.append(element("p", "Guest communication owner · Guest Communication"),
+      element("p", "Response target · " + (row.priority === "urgent" ? "Immediate review" : row.priority === "high" ? "Within 2 hours" : "During the working day")),
+      list("Resolution evidence", [
+        ...(row.resolution_evidence || []).map(readable),
+        ...(row.guest_confirmation_count && row.scope === "unit"
+          ? [countLabel(row.guest_confirmation_count, "stay") + " reported improvement. Staff restoration verification still applies."] : [])
+      ].concat(!(row.resolution_evidence?.length || row.guest_confirmation_count) ? ["No evidence recorded"] : [])));
+    if (message) {
+      const notice = element("p", message, "notice");
+      notice.setAttribute("role", "status");
+      node.prepend(notice);
+    }
+    if (row.escalation_reason) node.append(element("p", "Escalation reason: " + row.escalation_reason));
+    if (row.resolution) node.append(element("p", "Resolution: " + row.resolution));
+    if (row.incident_id) {
+      const link = element("button", `Open incident #${row.incident_id}`);
+      link.addEventListener("click", () => {
+        selectedIncident = row.incident_id;
+        showPane("incidents");
+      });
+      node.append(link);
+    }
+    const path = "/api/tickets/" + row.id;
+    const apply = async (suffix, method, data, success) => {
+      const updated = await writeJson(path + suffix, method, data);
+      renderTicket(updated, success);
+      await refreshTickets(false);
+      await refreshSummary();
+    };
+    if (row.allowed_statuses.length) {
+      const status = options(row.allowed_statuses);
+      const reason = element("input");
+      reason.maxLength = 200;
+      const reasonLabel = labelInput("Escalation reason", reason);
+      function toggleReason() {
+        reasonLabel.hidden = status.value !== "escalated";
+        reason.required = !reasonLabel.hidden;
+      }
+      status.addEventListener("change", toggleReason);
+      toggleReason();
+      node.append(actionForm("Update status", "Save status",
+        [labelInput("New status", status), reasonLabel],
+        () => apply("/status", "PATCH", {status: status.value, reason: reason.required ? reason.value.trim() : null}, "Status saved.")
+      ));
+    }
+    if (!finished(row.status)) {
+      const team = options(teams, row.assigned_team);
+      const owner = element("input");
+      owner.required = true;
+      owner.maxLength = 100;
+      owner.value = row.owner;
+      team.addEventListener("change", () => { owner.value = "queue:" + team.value; });
+      node.append(actionForm("Assign ownership", "Save assignment",
+        [labelInput("Responsible team", team), labelInput("Current owner", owner)],
+        () => apply("/assign", "POST", {team: team.value, owner: owner.value.trim()}, "Assignment saved.")
+      ));
+      if (!row.incident_id) {
+        node.append(resolutionForm(row, data => apply("/resolve", "POST", data, "Ticket resolved.")));
+      }
+    }
+  }
+  async function openTicket(id) {
+    selectedTicket = id;
+    state(byId("ticket-detail"), "Loading ticket…");
+    try {
+      const row = await json("/api/tickets/" + id);
+      if (selectedTicket === id) renderTicket(row);
+    } catch (error) {
+      if (selectedTicket === id) state(byId("ticket-detail"), error.message, true);
+    }
+  }
+  async function refreshTickets(refreshDetail = true, background = false) {
+    const node = byId("ticket-list");
+    if (!background) state(node, "Loading tickets…");
+    try {
+      const query = new URLSearchParams();
+      for (const key of ["status", "priority"]) if (byId("ticket-filter-" + key).value) query.set(key, byId("ticket-filter-" + key).value);
+      const rows = await json("/api/tickets?" + query);
+      if (background && ["status", "priority"].some(key =>
+        (query.get(key) || "") !== byId("ticket-filter-" + key).value)) return;
+      const key = JSON.stringify(rows);
+      if (background && node.dataset.key === key) return;
+      node.dataset.key = key;
+      if (background) {
+        const selected = rows.find(row => row.id === selectedTicket);
+        const current = byId("ticket-detail").querySelector("[data-polled-tags]");
+        if (current && selected) {
+          const updated = workTags(selected);
+          updated.dataset.polledTags = "";
+          current.replaceWith(updated);
+        }
+      }
+      if (!rows.length) return state(node, "No tickets yet. Process a guest message from Overview.");
+      node.replaceChildren(...rows.map(row => {
+        const item = element("article");
+        const inspect = element("button", `Inspect ${row.reference}`);
+        inspect.addEventListener("click", () => openTicket(row.id));
+        item.append(element("h3", ticketLabel(row)), workTags(row),
+          element("p", `${readable(row.owner)} · ${readable(row.scope)} · ${row.unit_name || "Apartment " + row.unit_id}`),
+          element("p", row.next_action), inspect);
+        return item;
+      }));
+      if (refreshDetail && selectedTicket !== null) await openTicket(selectedTicket);
+    } catch (error) {
+      state(node, error.message, true);
+    }
+  }
+  function renderIncident(row, message = "") {
+    const node = byId("incident-detail");
+    node.replaceChildren(
+      element("h3", row.title), workTags(row),
+      element("p", `${row.unit_name || "Apartment " + row.unit_id} · ${readable(row.owner)}`),
+      element("p", countLabel(row.affected_reservation_ids.length, "affected reservation") + " · " + countLabel(row.report_count, "report")),
+      list("Linked work items", row.tickets.map(ticket => `${ticketLabel(ticket)} · ${readable(ticket.status)}`)),
+      element("h3", "Timeline"), ...row.timeline.map(eventRow)
+    );
+    if (message) {
+      const notice = element("p", message, "notice");
+      notice.setAttribute("role", "status");
+      node.prepend(notice);
+    }
+    if (!finished(row.status)) node.append(resolutionForm(row, async data => {
+      const updated = await writeJson(`/api/incidents/${row.id}/resolve`, "POST", data);
+      renderIncident(updated, "Incident and linked work resolved.");
+      await refreshIncidents(false);
+      await refreshSummary();
+    }));
+  }
+  async function openIncident(id) {
+    selectedIncident = id;
+    state(byId("incident-detail"), "Loading incident…");
+    try {
+      const row = await json("/api/incidents/" + id);
+      if (selectedIncident === id) renderIncident(row);
+    } catch (error) {
+      if (selectedIncident === id) state(byId("incident-detail"), error.message, true);
+    }
+  }
+  async function refreshIncidents(refreshDetail = true, background = false) {
+    const node = byId("incident-list");
+    if (!background) state(node, "Loading incidents…");
+    try {
+      const rows = await json("/api/incidents");
+      const key = JSON.stringify(rows);
+      if (background && node.dataset.key === key) return;
+      node.dataset.key = key;
+      if (!rows.length) return state(node, "No apartment incidents yet.");
+      node.replaceChildren(...rows.map(row => {
+        const item = element("article");
+        const inspect = element("button", `Inspect incident #${row.id}`);
+        inspect.addEventListener("click", () => openIncident(row.id));
+        item.append(element("h3", row.title), workTags(row),
+          element("p", `${row.unit_name || "Apartment " + row.unit_id} · ${readable(row.owner)}`),
+          element("p", countLabel(row.affected_reservation_ids.length, "affected reservation") + " · " + countLabel(row.tickets.length, "work item")), inspect);
+        return item;
+      }));
+      if (refreshDetail && selectedIncident !== null) await openIncident(selectedIncident);
+    } catch (error) {
+      state(node, error.message, true);
+    }
+  }
+  let activePane = "overview", pollingOps = false;
+  setInterval(async () => {
+    if (document.hidden || pollingOps) return;
+    const refresh = {
+      overview: () => Promise.all([refreshSummary(), refreshAttention()]),
+      tickets: () => refreshTickets(false, true),
+      cases: () => loadCases(true),
+      incidents: () => refreshIncidents(false, true),
+    }[activePane];
+    if (!refresh) return; // Inbox owns its existing draft-safe polling.
+    pollingOps = true;
+    try { await refresh(); } finally { pollingOps = false; }
+  }, 4000);
+  function showPane(name) {
+    activePane = name;
+    for (const pane of consolePanes) byId("pane-" + pane).hidden = pane !== name;
+    for (const button of document.querySelectorAll("[data-pane]")) {
+      if (button.dataset.pane === name) button.setAttribute("aria-current", "page");
+      else button.removeAttribute("aria-current");
+    }
+    const refresh = {overview: () => { refreshSummary(); refreshAttention(); },
+      inbox: refreshInbox, tickets: refreshTickets, cases: () => loadCases(), analytics: () => loadPartners(), incidents: refreshIncidents,
+      activity: refreshActivity, "scenario-lab": loadLab, "ai-agent": loadAgent};
+    if (refresh[name]) refresh[name]();
+  }
+  async function loadScenario() {
+    try {
+      const rows = await json("/api/reservations/demo");
+      for (const row of rows) {
+        const name = row.provenance === "synthetic_demo" ? "Synthetic reservation B" : "Synthetic reservation A";
+        scenarioStay.add(new Option(`${name} · ${row.check_in}`, row.reservation_id));
+      }
+      scenarioStay.disabled = !rows.length;
+      scenarioButton.disabled = !rows.length;
+      scenarioStatus.textContent = rows.length ? "" : "Run the demo seed command and reload.";
+    } catch (error) {
+      scenarioStatus.textContent = error.message;
+      scenarioStatus.classList.add("error");
+    }
+  }
+  function renderScenario(result) {
+    const node = byId("scenario-results");
+    const items = result.executions.map(execution => {
+      const item = element("article");
+      item.append(element("h3", execution.ticket ? ticketLabel(execution.ticket) : readable(execution.issue_type)),
+        element("p", readable(execution.outcome)));
+      if (execution.human_approval_required) item.append(element("p", "Human approval required"));
+      if (execution.ticket) {
+        const link = element("button", `View ${execution.ticket.reference}`);
+        link.addEventListener("click", () => {
+          selectedTicket = execution.ticket.id;
+          showPane("tickets");
+        });
+        item.append(link);
+      }
+      return item;
+    });
+    node.replaceChildren(element("h3", "Guest response"), element("p", result.response), ...items);
+  }
+  scenarioExample.addEventListener("change", () => {
+    if (scenarioExample.value) scenarioMessage.value = scenarioExample.value;
+  });
+  for (const example of examples) scenarioExample.add(new Option(example, example));
+  for (const button of document.querySelectorAll("[data-pane]")) {
+    button.addEventListener("click", () => showPane(button.dataset.pane));
+  }
+  byId("scenario-form").addEventListener("submit", async event => {
+    event.preventDefault();
+    const message = scenarioMessage.value.trim(), reservationId = Number(scenarioStay.value);
+    if (!message) {
+      scenarioStatus.textContent = "Enter a guest message.";
+      return;
+    }
+    if (pendingScenario?.message !== message || pendingScenario?.reservation_id !== reservationId) {
+      pendingScenario = {reservation_id: reservationId, message, request_id: crypto.randomUUID()};
+    }
+    scenarioButton.disabled = true;
+    scenarioStatus.textContent = "Processing…";
+    scenarioStatus.classList.remove("error");
+    byId("scenario-results").replaceChildren();
+    try {
+      const result = await writeJson("/api/conversations/process", "POST", pendingScenario);
+      pendingScenario = null;
+      scenarioStatus.textContent = `Conversation #${result.conversation_id} saved.`;
+      renderScenario(result);
+      await refreshSummary();
+    } catch (error) {
+      scenarioStatus.textContent = error.message;
+      scenarioStatus.classList.add("error");
+    } finally {
+      scenarioButton.disabled = false;
+    }
+  });
+  loadScenario();
+  refreshSummary();
+
+  const labRoot = "/api/arbio/scenarios/runs";
+  const labSelect = byId("lab-scenario"), labStart = byId("lab-start"), labNext = byId("lab-next");
+  const labReset = byId("lab-reset"), labStatus = byId("lab-status");
+  const labGuide = byId("lab-guide");
+  const labClock = byId("lab-clock"), labActions = byId("lab-simulations");
+  const labLabels = {
+    visit_front_building: "Simulate site visit", call_building_management: "Simulate building management call",
+    refer_keybox: "Simulate authorized fallback referral", confirm_entry: "Confirm simulated entry",
+    call_vendor: "Simulate contacting technician", contact_owner: "Simulate contacting owner",
+    confirm_visit: "Confirm simulated technician visit", ask_owner_about_repair: "Simulate repair approval request"
+  };
+  const berlinClock = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Berlin", dateStyle: "medium", timeStyle: "short"
+  });
+  const labCatalog = new Map();
+  const labUnits = new Map();
+  let labState = null, labReady = false, labBusy = false, labResetConfirm = false;
+  function updateLabControls() {
+    labStart.disabled = !labReady || !labSelect.value || labBusy;
+    labNext.disabled = !labState?.next_event || labBusy;
+    const next = labState?.next_event;
+    labGuide.disabled = !next || next.conditional || labBusy;
+    labGuide.title = next?.conditional ? "After recording the prerequisite, click Next event to process the conditional event." : "";
+    byId("lab-conditional-hint").textContent = next?.conditional
+      ? labState.completed_actions.includes(next.prerequisite)
+        ? "Prerequisite recorded. Click Next event to process the conditional event."
+        : "Review the prerequisite before using Next event. Unmet prerequisites block this event."
+      : "";
+    labReset.disabled = !labState || labBusy;
+    labReset.textContent = labResetConfirm ? "Confirm reset of this replay" : "Reset replay";
+    for (const button of labActions.querySelectorAll("button")) button.disabled = labBusy;
+  }
+  function labDate(value) {
+    return berlinClock.format(new Date(value));
+  }
+  function describeLabSelection() {
+    const description = labSelect.value === "linked"
+      ? "Run S04, S02 and S01 on one clock. Compare shared front-building heating with a standalone rear-building boiler."
+      : labCatalog.get(labSelect.value)?.description;
+    byId("lab-description").textContent = description || "";
+    updateLabControls();
+  }
+  async function loadLab() {
+    if (labReady || labBusy) return;
+    labBusy = true;
+    try {
+      const status = await json("/api/arbio/status");
+      if (!status.imported) {
+        byId("lab-data").textContent = "Import the official ZIP with python -m backend.import_arbio, then restart the app.";
+        return;
+      }
+      const [scenarios, units] = await Promise.all([json("/api/arbio/scenarios"), json("/api/arbio/units")]);
+      for (const unit of units) labUnits.set(unit.id, unit.name);
+      labSelect.replaceChildren(new Option("S04 + S02 + S01 · shared cause and negative control", "linked"));
+      for (const scenario of scenarios) {
+        labCatalog.set(scenario.id, scenario);
+        const item = new Option(scenario.id + " · " + scenario.title + (scenario.supported ? "" : " — catalog only"), scenario.id);
+        item.disabled = !scenario.supported;
+        labSelect.add(item);
+      }
+      labReady = true;
+      labSelect.disabled = false;
+      byId("lab-data").textContent =
+        `Official snapshot · ${status.counts.units} apartments · ${status.counts.reservations} reservations`;
+      describeLabSelection();
+    } catch (error) {
+      labStatus.textContent = error.message;
+      labStatus.className = "error";
+    } finally {
+      labBusy = false;
+      updateLabControls();
+    }
+  }
+  function labEvent(event, outcome, isNext) {
+    const row = element("div", "", "lab-step");
+    const state = outcome?.status || (isNext ? "next" : "pending");
+    row.append(element("strong", `${labDate(event.at)} · ${event.id} · ${readable(event.kind)}`),
+      tags([readable(state), state === "blocked" ? "high" : state === "applied" ? "source" : ""]),
+      element("p", outcome?.status === "applied" ? event.summary || "" : ""));
+    if (outcome) row.append(element("p", outcome.explanation));
+    if (outcome?.response) row.append(element("p", "Simulated reply: " + outcome.response));
+    return row;
+  }
+  function labIncident(group, attached) {
+    const node = element("article", "", group.scope === "building" ? "lab-building" : attached ? "lab-branch" : "");
+    node.append(element("h3", group.title), tags([readable(group.scope)], [readable(group.status)]),
+      element("p", group.unit_ids.map(id => labUnits.get(id) || id).join(" · ")),
+      element("p", group.explanation),
+      element("p", `Confirmed (${group.confirmed_reservations.length}) · ${group.confirmed_reservations.join(", ") || "None"}`, "lab-id"));
+    if (group.ticket_ids.length) node.append(element("p",
+      "Work · " + group.ticket_ids.map(id => `SP-${String(id).padStart(5, "0")}`).join(", "), "lab-id"));
+    if (group.scope === "building") node.append(
+      element("p", `Potential (${group.potentially_affected_reservations.length}) · ${group.potentially_affected_reservations.join(", ") || "None"}`, "lab-id"),
+      element("p", "Restoration has not been verified in this replay."),
+      list("Source evidence", group.evidence),
+      list("Coordination targets", group.coordination_targets)
+    );
+    return node;
+  }
+  function renderLab() {
+    labClock.hidden = false;
+    labClock.textContent = labDate(labState.simulated_at) + " · Berlin";
+    const next = labState.next_event;
+    const complete = new Set(labState.completed_actions);
+    const outcomes = new Map(labState.outcomes.map(outcome => [outcome.event_id, outcome]));
+    const counts = {applied: 0, blocked: 0, skipped: 0};
+    for (const outcome of outcomes.values()) counts[outcome.status]++;
+    const processed = outcomes.size;
+    const remaining = labState.events.length - processed;
+    const shared = labState.incidents.filter(group => group.scope === "building");
+    const active = labState.tickets.filter(ticket => !finished(ticket.status));
+    const progress = byId("lab-progress");
+    const progressBar = element("progress", "", "lab-progress");
+    progressBar.max = labState.events.length;
+    progressBar.value = processed;
+    progressBar.setAttribute("aria-label", "Replay progress");
+    progress.hidden = false;
+    progress.replaceChildren(progressBar, tags(
+      [`${processed}/${labState.events.length} processed`], [`${counts.applied} applied`, "source"],
+      [`${counts.blocked} blocked`, counts.blocked ? "high" : ""], [`${counts.skipped} skipped`],
+      [`${remaining} pending`]
+    ));
+    if (!remaining) {
+      const affected = new Set(shared.flatMap(group => group.confirmed_reservations));
+      const possible = new Set(shared.flatMap(group => group.potentially_affected_reservations));
+      const independent = labState.incidents.filter(group => group.scope === "unit" && !group.parent_id);
+      progress.append(element("p", `${shared.length} shared and ${independent.length} separate unit incidents · `
+        + `${affected.size} confirmed and ${possible.size} potentially affected shared stays · `
+        + `${active.length} active work items · ${labState.reviews.length} review items`));
+    }
+    const nextSummary = byId("lab-next-summary");
+    nextSummary.hidden = false;
+    nextSummary.textContent = next
+      ? `Next · ${next.id} · ${readable(next.kind)}` + (next.conditional
+        ? ` · ${complete.has(next.prerequisite) ? "Prerequisite completed" : "Required action"} · ${labLabels[next.prerequisite] || "Operator review"}.` : "")
+      : "Replay complete. Incident status reflects the evidence recorded.";
+    const orderedActions = [...labState.available_actions].sort((a, b) =>
+      Number(b === next?.prerequisite) - Number(a === next?.prerequisite));
+    labActions.replaceChildren(...orderedActions.map(action => {
+      const button = element("button", labLabels[action], "secondary");
+      button.type = "button";
+      if (action === next?.prerequisite) button.classList.remove("secondary");
+      button.addEventListener("click", () => labRequest(`${labRoot}/${labState.run_id}/actions`, {action}, "Simulated action recorded."));
+      return button;
+    }));
+    if (complete.size) labActions.append(tags(...[...complete].map(action => [labLabels[action] + " · recorded", "source"])));
+    const timeline = byId("lab-events");
+    timeline.replaceChildren(...labState.events.filter(event => outcomes.has(event.id) || event.id === next?.id)
+      .map(event => labEvent(event, outcomes.get(event.id), event.id === next?.id)));
+    timeline.scrollTop = processed ? timeline.scrollHeight : 0;
+    const nodes = [];
+    for (const group of labState.incidents.filter(group => !group.parent_id)) {
+      const root = element("section", "", "relationship-group");
+      root.append(labIncident(group, false));
+      const children = labState.incidents.filter(child => child.parent_id === group.id);
+      if (children.length) {
+        const branches = element("div", "", "relationship-children");
+        branches.setAttribute("aria-label", "Work linked to shared infrastructure");
+        branches.append(...children.map(child => labIncident(child, true)));
+        root.append(branches);
+      }
+      nodes.push(root);
+    }
+    const incidentBox = byId("lab-incidents");
+    if (nodes.length) incidentBox.replaceChildren(...nodes);
+    else state(incidentBox, "No work has been linked at this point.");
+    if (labState.decisions.length) {
+      incidentBox.append(list("Recorded decisions", [...new Set(labState.decisions)]));
+    }
+    const followups = byId("lab-follow-up");
+    const followupCards = labState.follow_ups.map(item => {
+      const card = element("article");
+      card.append(element("h3", "Follow-up due"), element("p", item.action),
+        element("small", labDate(item.due_at) + " · Simulated review target"));
+      return card;
+    });
+    const reviewCards = labState.reviews.map(item => {
+      const card = element("article");
+      card.append(element("h3", item.title), tags([readable(item.status), "high"], [item.owner]), element("p", item.reason),
+        list("Options to review", item.options), element("p", item.next_action));
+      return card;
+    });
+    byId("lab-follow-up-panel").hidden = !followupCards.length && !reviewCards.length;
+    followups.replaceChildren(...followupCards, ...reviewCards);
+    const tickets = byId("lab-tickets");
+    if (!labState.tickets.length) state(tickets, "No tickets yet.");
+    else tickets.replaceChildren(...labState.tickets.map(ticket => {
+      const item = element("article");
+      item.append(element("h3", ticketLabel(ticket)), workTags(ticket),
+        element("p", `Guest owner: ${readable(ticket.guest_owner)} · Coordinator: ${readable(ticket.coordinator)} · Work: ${readable(ticket.work_team)}`),
+        element("p", `Next: ${ticket.next_action}`),
+        element("p", `Response target: ${ticket.response_target} · ${labDate(ticket.response_due_at)} · ${readable(ticket.response_status)}`),
+        element("p", ticket.source_reference));
+      if (ticket.external_partner) item.append(element("p", "Partner: " + ticket.external_partner));
+      if (ticket.repair_target) item.append(element("p", ticket.repair_target));
+      return item;
+    }));
+  }
+  async function labRequest(path, body, success) {
+    if (labBusy) return;
+    labBusy = true;
+    labResetConfirm = false;
+    labStatus.textContent = "Working…";
+    labStatus.className = "";
+    updateLabControls();
+    try {
+      labState = await writeJson(path, "POST", body);
+      renderLab();
+      labStatus.textContent = success || (labState.next_event
+        ? "Event processed. Review the recorded outcome." : "Replay complete.");
+    } catch (error) {
+      labStatus.textContent = error.message;
+      labStatus.className = "error";
+    } finally {
+      labBusy = false;
+      updateLabControls();
+    }
+  }
+  labSelect.addEventListener("change", describeLabSelection);
+  labStart.addEventListener("click", () => labRequest(labRoot, {
+    scenarios: labSelect.value === "linked" ? ["S04", "S02", "S01"] : [labSelect.value]
+  }, "Replay started from the official snapshot."));
+  labNext.addEventListener("click", () => labRequest(`${labRoot}/${labState.run_id}/next`, {
+    event_id: labState.next_event.id
+  }));
+  labGuide.addEventListener("click", async () => {
+    if (labBusy || !labState?.next_event || labState.next_event.conditional) return;
+    labBusy = true;
+    labResetConfirm = false;
+    labStatus.className = "";
+    labStatus.textContent = "Advancing through ordinary events…";
+    updateLabControls();
+    try {
+      for (let step = 0; step < 24 && labState.next_event && !labState.next_event.conditional; step++) {
+        labState = await writeJson(`${labRoot}/${labState.run_id}/next`, "POST", {
+          event_id: labState.next_event.id
+        });
+      }
+      labStatus.textContent = labState.next_event ? "Paused before a conditional event." : "Replay complete.";
+    } catch (error) {
+      labStatus.textContent = error.message;
+      labStatus.className = "error";
+    } finally {
+      renderLab();
+      labBusy = false;
+      updateLabControls();
+    }
+  });
+  labReset.addEventListener("click", () => {
+    if (!labResetConfirm) {
+      labResetConfirm = true;
+      labStatus.textContent = "This resets only the current isolated replay. Select Confirm reset to continue.";
+      updateLabControls();
+      return;
+    }
+    labRequest(`${labRoot}/${labState.run_id}/reset`, undefined, "Only this replay was reset.");
+  });
+
+  const agentStay = byId("agent-stay"), agentThread = byId("agent-thread");
+  const agentSend = byId("agent-send"), agentCopilot = byId("agent-copilot");
+  const agentStatus = byId("agent-status"), agentMessage = byId("agent-message");
+  let agentReady = false, agentPending = null, agentBusy = false, agentReservations = [];
+  byId("agent-stay-search").addEventListener("input", () => {
+    const search = byId("agent-stay-search").value.trim().toLowerCase();
+    const previous = agentStay.value;
+    const choices = agentReservations.filter(row => (row.label + " " + row.id).toLowerCase().includes(search));
+    agentStay.replaceChildren(...choices.map(row => new Option(row.label, row.id)));
+    if (choices.some(row => row.id === previous)) agentStay.value = previous;
+    agentStay.disabled = !choices.length;
+    agentSend.disabled = !choices.length;
+    if (choices.length && agentStay.value !== previous) loadAgentThreads().catch(error => { agentStatus.textContent = error.message; });
+    if (!choices.length) state(byId("agent-transcript"), "No matching reservations.");
+  });
+  function agentQuery() {
+    return "?reservation=" + encodeURIComponent(agentStay.value);
+  }
+  async function loadAgent() {
+    if (agentReady) return;
+    try {
+      const [status, choices] = await Promise.all([json("/api/agent/status"), json("/api/agent/reservations")]);
+      byId("agent-provider").textContent = status.configured
+        ? `Gemini configured · ${status.model}. Each turn reports its actual mode.`
+        : `Deterministic mode · ${readable(status.status)} · configured model ${status.model}.`;
+      agentReservations = choices;
+      byId("agent-clock").textContent = status.simulated
+        ? "Simulated operational time · " + stamp(status.clock) + " Berlin. Historical event time is shown in Scenario Lab."
+        : "Live operational clock · real-world time (Europe/Berlin).";
+      for (const item of choices) agentStay.add(new Option(item.label, item.id));
+      agentReady = true;
+      agentStay.disabled = !choices.length;
+      agentSend.disabled = !choices.length;
+      if (choices.length) await loadAgentThreads();
+      else agentStatus.textContent = "Seed the local demo or import the official Arbio ZIP.";
+    } catch (error) {
+      agentStatus.textContent = error.message;
+      agentStatus.className = "error";
+    }
+  }
+  async function loadAgentThreads(selected) {
+    const rows = await json("/api/agent/conversations" + agentQuery());
+    agentThread.replaceChildren(new Option("Continue latest open conversation", "latest"));
+    for (const row of rows) agentThread.add(new Option(`Conversation #${row.id} · ${row.status}`, row.id));
+    if (selected) agentThread.value = selected;
+    await loadTranscript();
+  }
+  async function loadTranscript() {
+    const id = agentThread.value;
+    agentCopilot.disabled = id === "latest";
+    const box = byId("agent-transcript");
+    if (id === "latest") return state(box, "Continue the latest thread or select a stored conversation.");
+    const row = await json(`/api/agent/conversations/${id}${agentQuery()}`);
+    if (agentThread.value !== id) return;
+    box.replaceChildren(...row.messages.slice(-12).map(message => {
+      const article = element("article");
+      article.append(element("strong", readable(message.role)), element("p", message.body));
+      return article;
+    }));
+    box.scrollTop = box.scrollHeight;
+  }
+  function agentSources(sources) {
+    return list("Knowledge and policies", sources.length
+      ? sources.map(item => `${item.title} · ${item.provenance} · ${item.summary}`)
+      : ["No matched sources"]);
+  }
+  function renderAgent(result) {
+    const meta = result.ai;
+    if (!meta) {
+      if (result.response && result.executions.some(item => ["physical_danger", "smoke_alarm"].includes(item.issue_type))) {
+        byId("agent-reply").replaceChildren(tags(["Emergency safety guidance", "urgent"]), element("p", result.response));
+      } else {
+        state(byId("agent-reply"), "Message saved for human support.");
+      }
+      state(byId("agent-decisions"), "Human ownership is active.");
+      return;
+    }
+    byId("agent-reply").replaceChildren(tags(
+      [meta.mode === "gemini" ? "Live Gemini" : "Deterministic fallback", meta.mode === "gemini" ? "source" : "high"],
+      [meta.model], [readable(meta.status)], [readable(meta.reply_mode)]
+    ), element("p", result.response));
+    const node = byId("agent-decisions");
+    node.replaceChildren(list("Understood issues", meta.findings.length
+      ? meta.findings.map(item => `${readable(item.issue_type)} · ${readable(item.intent)} · ${item.rule_id} · ${item.evidence}`)
+      : ["No confident issue matched."]), agentSources(meta.sources),
+      list("Executed actions", result.executions.map(item =>
+        [readable(item.outcome), item.rule_id, item.ticket && ticketLabel(item.ticket),
+          item.human_review_required && "Human review required"].filter(Boolean).join(" · "))));
+    if (meta.rejected.length) node.append(list("Rejected proposals", meta.rejected));
+    if (meta.missing.length) node.append(list("Missing information", meta.missing.map(readable)));
+  }
+  byId("agent-form").addEventListener("submit", async event => {
+    event.preventDefault();
+    if (agentBusy) return;
+    const message = agentMessage.value.trim();
+    if (!message) return;
+    const reservation = agentStay.value;
+    const conversation_id = agentThread.value === "latest" ? null : Number(agentThread.value);
+    if (!agentPending || agentPending.message !== message || agentPending.reservation !== reservation
+        || agentPending.conversation_id !== conversation_id) {
+      agentPending = {message, reservation, conversation_id, request_id: crypto.randomUUID()};
+    }
+    agentBusy = true;
+    agentSend.disabled = agentStay.disabled = agentThread.disabled = true;
+    agentStatus.className = "";
+    agentStatus.textContent = "Processing guest message…";
+    try {
+      const result = await writeJson("/api/agent/process", "POST", agentPending);
+      agentPending = null;
+      renderAgent(result);
+      agentStatus.textContent = `Conversation #${result.conversation_id} saved.`;
+      agentMessage.value = "";
+      await loadAgentThreads(result.conversation_id);
+    } catch (error) {
+      agentStatus.textContent = error.message;
+      agentStatus.className = "error";
+    } finally {
+      agentBusy = false;
+      agentSend.disabled = agentStay.disabled = agentThread.disabled = false;
+    }
+  });
+  function clearAgent() {
+    byId("agent-reply").replaceChildren();
+    byId("agent-brief").replaceChildren();
+    byId("agent-decisions").replaceChildren();
+  }
+  agentStay.addEventListener("change", async () => {
+    clearAgent();
+    try { await loadAgentThreads(); } catch (error) { agentStatus.textContent = error.message; }
+  });
+  agentThread.addEventListener("change", async () => {
+    clearAgent();
+    try { await loadTranscript(); } catch (error) { agentStatus.textContent = error.message; }
+  });
+  agentCopilot.addEventListener("click", async () => {
+    const node = byId("agent-brief");
+    const id = agentThread.value, selection = agentStay.value;
+    agentCopilot.disabled = true;
+    state(node, "Preparing the brief…");
+    try {
+      const brief = await json(`/api/agent/conversations/${id}/copilot${agentQuery()}&use_gemini=true`);
+      if (agentThread.value !== id || agentStay.value !== selection) return;
+      node.replaceChildren(tags([readable(brief.mode)]), element("p", brief.summary),
+        list("Active work", brief.active_tickets.map(item => `${ticketLabel(item)} · ${item.owner} · ${item.assigned_team}`)),
+        list("Recorded actions", brief.completed_actions.map(readable)),
+        list("Next action", [brief.recommended_next_action]),
+        list("Suggested reply · draft only", [brief.suggested_reply]),
+        list("Missing information", brief.missing_information), agentSources(brief.knowledge));
+      if (brief.escalation_reasons.length) node.append(list("Escalation reasons", brief.escalation_reasons));
+      if (brief.model_inference) node.append(element("p", brief.model_inference));
+    } catch (error) {
+      state(node, error.message, true);
+    } finally {
+      agentCopilot.disabled = agentThread.value === "latest";
+    }
+  });
+</script>
+</body>
+</html>

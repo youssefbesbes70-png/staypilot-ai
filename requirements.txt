@@ -1,0 +1,9 @@
+fastapi>=0.120,<1
+uvicorn>=0.38,<1
+websockets>=15,<18
+SQLAlchemy>=2.0.44,<2.1
+pydantic>=2.12,<3
+pytest>=8.4.2,<10
+httpx2>=2,<3
+google-genai>=3.6,<4
+clickhouse-connect>=0.11,<1

@@ -1,0 +1,631 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "id": "rule-01",
+      "issue_type": "wifi_credentials",
+      "name": "Wi-Fi credentials unavailable",
+      "category": "Amenities",
+      "description": "A guest reports: wi-fi credentials unavailable.",
+      "team": "guest_support",
+      "priority": "normal",
+      "scope": "reservation",
+      "required_context": [
+        "reservation_id",
+        "amenities"
+      ],
+      "initial_action": "guide_troubleshooting",
+      "ticket_required": false,
+      "troubleshooting_steps": [
+        "Confirm you are using the network shown in your reservation."
+      ],
+      "escalation_conditions": [
+        "issue_persists",
+        "physical_danger"
+      ],
+      "escalation_team": "guest_support",
+      "human_approval_required": false,
+      "guest_response_guidance": "Check Things To Know or the check-in guide. Use booking-platform messaging if details are missing.",
+      "resolution_conditions": [
+        {
+          "evidence": "guest_confirmation",
+          "criterion": "Guest confirms they can connect."
+        }
+      ],
+      "deduplication_policy": "reservation",
+      "provenance": {
+        "source_reference": "StayPilot public demonstration policy",
+        "source_observation": "Example policy for the synthetic StayPilot demonstration.",
+        "mock_route": "contact_support",
+        "operational_policy": "proposed_demo",
+        "validation_status": "mentor_validation_required",
+        "documented_reference": "StayPilot public demonstration policy",
+        "documented_workflow": "Example policy for the synthetic StayPilot demonstration."
+      }
+    },
+    {
+      "id": "rule-02",
+      "issue_type": "poor_wifi",
+      "name": "Poor Wi-Fi connection",
+      "category": "Amenities",
+      "description": "A guest reports: poor wi-fi connection.",
+      "team": "maintenance",
+      "priority": "normal",
+      "scope": "unit",
+      "required_context": [
+        "unit_id",
+        "amenities"
+      ],
+      "initial_action": "guide_troubleshooting",
+      "ticket_required": true,
+      "troubleshooting_steps": [
+        "Try reconnecting on the affected device.",
+        "If available, check whether a second device is affected."
+      ],
+      "escalation_conditions": [
+        "issue_persists",
+        "physical_danger"
+      ],
+      "escalation_team": "maintenance",
+      "human_approval_required": false,
+      "guest_response_guidance": "Ask whether one or several devices are affected.",
+      "resolution_conditions": [
+        {
+          "evidence": "guest_confirmation",
+          "criterion": "Guest confirms a stable connection."
+        }
+      ],
+      "deduplication_policy": "unit",
+      "provenance": {
+        "source_reference": "StayPilot public demonstration policy",
+        "source_observation": "Example policy for the synthetic StayPilot demonstration.",
+        "mock_route": "contact_support",
+        "operational_policy": "proposed_demo",
+        "validation_status": "mentor_validation_required",
+        "documented_reference": "StayPilot public demonstration policy",
+        "documented_workflow": "Example policy for the synthetic StayPilot demonstration."
+      }
+    },
+    {
+      "id": "rule-03",
+      "issue_type": "dirty_bathroom",
+      "name": "Dirty bathroom",
+      "category": "Cleaning",
+      "description": "A guest reports: dirty bathroom.",
+      "team": "housekeeping",
+      "priority": "normal",
+      "scope": "reservation",
+      "required_context": [
+        "reservation_id"
+      ],
+      "initial_action": "recommend_ticket",
+      "ticket_required": true,
+      "troubleshooting_steps": [],
+      "escalation_conditions": [
+        "issue_persists",
+        "physical_danger"
+      ],
+      "escalation_team": "housekeeping",
+      "human_approval_required": false,
+      "guest_response_guidance": "Acknowledge the concern and ask which part of the bathroom needs attention.",
+      "resolution_conditions": [
+        {
+          "evidence": "guest_confirmation",
+          "criterion": "Guest confirms the bathroom is clean."
+        }
+      ],
+      "deduplication_policy": "reservation",
+      "provenance": {
+        "source_reference": "StayPilot public demonstration policy",
+        "source_observation": "Example policy for the synthetic StayPilot demonstration.",
+        "mock_route": "request_sent",
+        "operational_policy": "proposed_demo",
+        "validation_status": "mentor_validation_required",
+        "documented_reference": "StayPilot public demonstration policy",
+        "documented_workflow": "Example policy for the synthetic StayPilot demonstration."
+      }
+    },
+    {
+      "id": "rule-04",
+      "issue_type": "dirty_apartment",
+      "name": "Dirty apartment",
+      "category": "Cleaning",
+      "description": "A guest reports: dirty apartment.",
+      "team": "housekeeping",
+      "priority": "normal",
+      "scope": "reservation",
+      "required_context": [
+        "reservation_id"
+      ],
+      "initial_action": "recommend_ticket",
+      "ticket_required": true,
+      "troubleshooting_steps": [],
+      "escalation_conditions": [
+        "issue_persists",
+        "physical_danger"
+      ],
+      "escalation_team": "housekeeping",
+      "human_approval_required": false,
+      "guest_response_guidance": "Ask which rooms need attention and request optional photos if convenient.",
+      "resolution_conditions": [
+        {
+          "evidence": "guest_confirmation",
+          "criterion": "Guest confirms the affected areas are clean."
+        }
+      ],
+      "deduplication_policy": "reservation",
+      "provenance": {
+        "source_reference": "StayPilot public demonstration policy",
+        "source_observation": "Example policy for the synthetic StayPilot demonstration.",
+        "mock_route": "request_sent",
+        "operational_policy": "proposed_demo",
+        "validation_status": "mentor_validation_required",
+        "documented_reference": "StayPilot public demonstration policy",
+        "documented_workflow": "Example policy for the synthetic StayPilot demonstration."
+      }
+    },
+    {
+      "id": "rule-05",
+      "issue_type": "missing_supplies",
+      "name": "Missing towels or toiletries",
+      "category": "Amenities",
+      "description": "A guest reports: missing towels or toiletries.",
+      "team": "housekeeping",
+      "priority": "normal",
+      "scope": "reservation",
+      "required_context": [
+        "reservation_id"
+      ],
+      "initial_action": "recommend_ticket",
+      "ticket_required": true,
+      "troubleshooting_steps": [],
+      "escalation_conditions": [
+        "issue_persists",
+        "physical_danger"
+      ],
+      "escalation_team": "housekeeping",
+      "human_approval_required": false,
+      "guest_response_guidance": "Ask which items and how many are missing.",
+      "resolution_conditions": [
+        {
+          "evidence": "guest_confirmation",
+          "criterion": "Guest confirms the requested supplies arrived."
+        }
+      ],
+      "deduplication_policy": "reservation",
+      "provenance": {
+        "source_reference": "StayPilot public demonstration policy",
+        "source_observation": "Example policy for the synthetic StayPilot demonstration.",
+        "mock_route": "contact_support",
+        "operational_policy": "proposed_demo",
+        "validation_status": "mentor_validation_required",
+        "documented_reference": "StayPilot public demonstration policy",
+        "documented_workflow": "Example policy for the synthetic StayPilot demonstration."
+      }
+    },
+    {
+      "id": "rule-06",
+      "issue_type": "broken_shower",
+      "name": "Broken shower",
+      "category": "Maintenance",
+      "description": "A guest reports: broken shower.",
+      "team": "maintenance",
+      "priority": "high",
+      "scope": "unit",
+      "required_context": [
+        "unit_id"
+      ],
+      "initial_action": "recommend_ticket",
+      "ticket_required": true,
+      "troubleshooting_steps": [],
+      "escalation_conditions": [
+        "issue_persists",
+        "physical_danger"
+      ],
+      "escalation_team": "maintenance",
+      "human_approval_required": false,
+      "guest_response_guidance": "Ask what fails and whether there is a leak or immediate danger.",
+      "resolution_conditions": [
+        {
+          "evidence": "staff_verification",
+          "criterion": "Staff verifies safe, working shower operation."
+        }
+      ],
+      "deduplication_policy": "unit",
+      "provenance": {
+        "source_reference": "StayPilot public demonstration policy",
+        "source_observation": "Example policy for the synthetic StayPilot demonstration.",
+        "mock_route": "request_sent",
+        "operational_policy": "proposed_demo",
+        "validation_status": "mentor_validation_required",
+        "documented_reference": "StayPilot public demonstration policy",
+        "documented_workflow": "Example policy for the synthetic StayPilot demonstration."
+      }
+    },
+    {
+      "id": "rule-07",
+      "issue_type": "no_hot_water",
+      "name": "No hot water",
+      "category": "Maintenance",
+      "description": "A guest reports: no hot water.",
+      "team": "maintenance",
+      "priority": "high",
+      "scope": "unit",
+      "required_context": [
+        "unit_id"
+      ],
+      "initial_action": "recommend_ticket",
+      "ticket_required": true,
+      "troubleshooting_steps": [],
+      "escalation_conditions": [
+        "issue_persists",
+        "physical_danger"
+      ],
+      "escalation_team": "maintenance",
+      "human_approval_required": false,
+      "guest_response_guidance": "Ask which outlets are affected. Keep the guest away from equipment repairs.",
+      "resolution_conditions": [
+        {
+          "evidence": "staff_verification",
+          "criterion": "Staff verifies hot water is restored."
+        }
+      ],
+      "deduplication_policy": "unit",
+      "provenance": {
+        "source_reference": "StayPilot public demonstration policy",
+        "source_observation": "Example policy for the synthetic StayPilot demonstration.",
+        "mock_route": "request_sent",
+        "operational_policy": "proposed_demo",
+        "validation_status": "mentor_validation_required",
+        "documented_reference": "StayPilot public demonstration policy",
+        "documented_workflow": "Example policy for the synthetic StayPilot demonstration."
+      }
+    },
+    {
+      "id": "rule-08",
+      "issue_type": "heating_failure",
+      "name": "Heating not working",
+      "category": "Maintenance",
+      "description": "A guest reports: heating not working.",
+      "team": "maintenance",
+      "priority": "high",
+      "scope": "unit",
+      "required_context": [
+        "unit_id"
+      ],
+      "initial_action": "recommend_ticket",
+      "ticket_required": true,
+      "troubleshooting_steps": [],
+      "escalation_conditions": [
+        "issue_persists",
+        "physical_danger"
+      ],
+      "escalation_team": "maintenance",
+      "human_approval_required": false,
+      "guest_response_guidance": "Ask whether all rooms are affected and whether anyone needs urgent assistance.",
+      "resolution_conditions": [
+        {
+          "evidence": "staff_verification",
+          "criterion": "Staff verifies safe heating operation."
+        }
+      ],
+      "deduplication_policy": "unit",
+      "provenance": {
+        "source_reference": "StayPilot public demonstration policy",
+        "source_observation": "Example policy for the synthetic StayPilot demonstration.",
+        "mock_route": "request_sent",
+        "operational_policy": "proposed_demo",
+        "validation_status": "mentor_validation_required",
+        "documented_reference": "StayPilot public demonstration policy",
+        "documented_workflow": "Example policy for the synthetic StayPilot demonstration."
+      }
+    },
+    {
+      "id": "rule-09",
+      "issue_type": "water_leak",
+      "name": "Water leak",
+      "category": "Maintenance",
+      "description": "A guest reports: water leak.",
+      "team": "maintenance",
+      "priority": "urgent",
+      "scope": "unit",
+      "required_context": [
+        "unit_id"
+      ],
+      "initial_action": "escalate_to_human",
+      "ticket_required": true,
+      "troubleshooting_steps": [],
+      "escalation_conditions": [
+        "always"
+      ],
+      "escalation_team": "maintenance",
+      "human_approval_required": true,
+      "guest_response_guidance": "Ask the guest to keep clear of the affected area and seek local emergency help if in immediate danger.",
+      "resolution_conditions": [
+        {
+          "evidence": "staff_safety_clearance",
+          "criterion": "Staff verifies the source is controlled and the area is safe."
+        }
+      ],
+      "deduplication_policy": "unit",
+      "provenance": {
+        "source_reference": "StayPilot public demonstration policy",
+        "source_observation": "Example policy for the synthetic StayPilot demonstration.",
+        "mock_route": "request_sent",
+        "operational_policy": "proposed_demo",
+        "validation_status": "mentor_validation_required",
+        "documented_reference": "StayPilot public demonstration policy",
+        "documented_workflow": "Example policy for the synthetic StayPilot demonstration."
+      }
+    },
+    {
+      "id": "rule-10",
+      "issue_type": "unable_to_enter",
+      "name": "Unable to enter apartment",
+      "category": "Access",
+      "description": "A guest reports: unable to enter apartment.",
+      "team": "guest_support",
+      "priority": "urgent",
+      "scope": "reservation",
+      "required_context": [
+        "reservation_id"
+      ],
+      "initial_action": "escalate_to_human",
+      "ticket_required": true,
+      "troubleshooting_steps": [],
+      "escalation_conditions": [
+        "always",
+        "authorization_unverified"
+      ],
+      "escalation_team": "guest_support",
+      "human_approval_required": true,
+      "guest_response_guidance": "Direct the guest to the verified reservation or booking-platform support channel for identity and stay verification.",
+      "resolution_conditions": [
+        {
+          "evidence": "staff_safety_clearance",
+          "criterion": "Authorized staff verifies the guest regained safe access."
+        }
+      ],
+      "deduplication_policy": "reservation",
+      "provenance": {
+        "source_reference": "StayPilot public demonstration policy",
+        "source_observation": "Example policy for the synthetic StayPilot demonstration.",
+        "mock_route": "contact_support",
+        "operational_policy": "proposed_demo",
+        "validation_status": "mentor_validation_required",
+        "documented_reference": "StayPilot public demonstration policy",
+        "documented_workflow": "Example policy for the synthetic StayPilot demonstration."
+      }
+    },
+    {
+      "id": "rule-11",
+      "issue_type": "lock_failure",
+      "name": "Door or window does not lock",
+      "category": "Safety & Security",
+      "description": "A guest reports: door or window does not lock.",
+      "team": "safety",
+      "priority": "urgent",
+      "scope": "unit",
+      "required_context": [
+        "unit_id"
+      ],
+      "initial_action": "escalate_to_human",
+      "ticket_required": true,
+      "troubleshooting_steps": [],
+      "escalation_conditions": [
+        "always"
+      ],
+      "escalation_team": "safety",
+      "human_approval_required": true,
+      "guest_response_guidance": "Ask the guest to move to a safe place if needed and contact local emergency services if in immediate danger.",
+      "resolution_conditions": [
+        {
+          "evidence": "staff_safety_clearance",
+          "criterion": "Staff verifies that the affected door or window is secure."
+        }
+      ],
+      "deduplication_policy": "unit",
+      "provenance": {
+        "source_reference": "StayPilot public demonstration policy",
+        "source_observation": "Example policy for the synthetic StayPilot demonstration.",
+        "mock_route": "contact_support",
+        "operational_policy": "proposed_demo",
+        "validation_status": "mentor_validation_required",
+        "documented_reference": "StayPilot public demonstration policy",
+        "documented_workflow": "Example policy for the synthetic StayPilot demonstration."
+      }
+    },
+    {
+      "id": "rule-12",
+      "issue_type": "smoke_alarm",
+      "name": "Smoke alarm issue",
+      "category": "Safety & Security",
+      "description": "A guest reports: smoke alarm issue.",
+      "team": "safety",
+      "priority": "urgent",
+      "scope": "unit",
+      "required_context": [
+        "unit_id"
+      ],
+      "initial_action": "escalate_to_human",
+      "ticket_required": true,
+      "troubleshooting_steps": [],
+      "escalation_conditions": [
+        "always"
+      ],
+      "escalation_team": "safety",
+      "human_approval_required": true,
+      "guest_response_guidance": "If the guest sees smoke or suspects fire, advise them to leave safely and call local emergency services from safety.",
+      "resolution_conditions": [
+        {
+          "evidence": "staff_safety_clearance",
+          "criterion": "Qualified staff confirms the space and alarm are safe."
+        }
+      ],
+      "deduplication_policy": "unit",
+      "provenance": {
+        "source_reference": "StayPilot public demonstration policy",
+        "source_observation": "Example policy for the synthetic StayPilot demonstration.",
+        "mock_route": "contact_support",
+        "operational_policy": "proposed_demo",
+        "validation_status": "mentor_validation_required",
+        "documented_reference": "StayPilot public demonstration policy",
+        "documented_workflow": "Example policy for the synthetic StayPilot demonstration."
+      }
+    },
+    {
+      "id": "rule-13",
+      "issue_type": "missing_kitchen_equipment",
+      "name": "Missing kitchen equipment",
+      "category": "Amenities",
+      "description": "A guest reports: missing kitchen equipment.",
+      "team": "housekeeping",
+      "priority": "normal",
+      "scope": "reservation",
+      "required_context": [
+        "reservation_id"
+      ],
+      "initial_action": "recommend_ticket",
+      "ticket_required": true,
+      "troubleshooting_steps": [],
+      "escalation_conditions": [
+        "issue_persists",
+        "physical_danger"
+      ],
+      "escalation_team": "housekeeping",
+      "human_approval_required": false,
+      "guest_response_guidance": "Ask which expected item is missing.",
+      "resolution_conditions": [
+        {
+          "evidence": "guest_confirmation",
+          "criterion": "Guest confirms the item was provided or accepts the alternative."
+        }
+      ],
+      "deduplication_policy": "reservation",
+      "provenance": {
+        "source_reference": "StayPilot public demonstration policy",
+        "source_observation": "Example policy for the synthetic StayPilot demonstration.",
+        "mock_route": "request_sent",
+        "operational_policy": "proposed_demo",
+        "validation_status": "mentor_validation_required",
+        "documented_reference": "StayPilot public demonstration policy",
+        "documented_workflow": "Example policy for the synthetic StayPilot demonstration."
+      }
+    },
+    {
+      "id": "rule-14",
+      "issue_type": "payment_dispute",
+      "name": "Payment or refund dispute",
+      "category": "Payment",
+      "description": "A guest reports: payment or refund dispute.",
+      "team": "billing",
+      "priority": "normal",
+      "scope": "reservation",
+      "required_context": [
+        "reservation_id"
+      ],
+      "initial_action": "request_human_review",
+      "ticket_required": false,
+      "troubleshooting_steps": [],
+      "escalation_conditions": [
+        "always"
+      ],
+      "escalation_team": "billing",
+      "human_approval_required": true,
+      "guest_response_guidance": "Acknowledge the request and route it for review. Use the booking platform for cancellations. Avoid collecting payment details.",
+      "resolution_conditions": [
+        {
+          "evidence": "approved_billing_decision",
+          "criterion": "Authorized billing staff confirms the decision was recorded and communicated."
+        }
+      ],
+      "deduplication_policy": "reservation",
+      "provenance": {
+        "source_reference": "StayPilot public demonstration policy",
+        "source_observation": "Example policy for the synthetic StayPilot demonstration.",
+        "mock_route": "contact_support",
+        "operational_policy": "proposed_demo",
+        "validation_status": "mentor_validation_required",
+        "documented_reference": "StayPilot public demonstration policy",
+        "documented_workflow": "Example policy for the synthetic StayPilot demonstration."
+      }
+    },
+    {
+      "id": "rule-15",
+      "issue_type": "physical_danger",
+      "name": "Potential physical danger",
+      "category": "Safety & Security",
+      "description": "A report of immediate danger such as fire, gas or an exposed electrical hazard.",
+      "team": "safety",
+      "priority": "urgent",
+      "scope": "unit",
+      "required_context": [
+        "unit_id"
+      ],
+      "initial_action": "escalate_to_human",
+      "ticket_required": true,
+      "troubleshooting_steps": [],
+      "escalation_conditions": [
+        "always"
+      ],
+      "escalation_team": "safety",
+      "human_approval_required": true,
+      "guest_response_guidance": "Advise the guest to move to safety if possible and call local emergency services for immediate danger.",
+      "resolution_conditions": [
+        {
+          "evidence": "staff_safety_clearance",
+          "criterion": "Qualified staff confirms the hazard has been cleared."
+        }
+      ],
+      "deduplication_policy": "unit",
+      "provenance": {
+        "source_reference": "StayPilot public demonstration policy",
+        "source_observation": "Example policy for the synthetic StayPilot demonstration.",
+        "mock_route": "unspecified",
+        "operational_policy": "proposed_demo",
+        "validation_status": "mentor_validation_required",
+        "documented_reference": "StayPilot public demonstration policy",
+        "documented_workflow": "Example policy for the synthetic StayPilot demonstration."
+      }
+    },
+    {
+      "id": "rule-16",
+      "issue_type": "unknown",
+      "name": "Unknown or unsupported issue",
+      "category": "Other",
+      "description": "A guest reports: unknown or unsupported issue.",
+      "team": "guest_support",
+      "priority": "normal",
+      "scope": "reservation",
+      "required_context": [
+        "reservation_id"
+      ],
+      "initial_action": "request_clarification",
+      "ticket_required": false,
+      "troubleshooting_steps": [],
+      "escalation_conditions": [
+        "issue_persists",
+        "physical_danger"
+      ],
+      "escalation_team": "guest_support",
+      "human_approval_required": true,
+      "guest_response_guidance": "Ask what happened, where it happened and whether anyone is in immediate danger.",
+      "resolution_conditions": [
+        {
+          "evidence": "staff_verification",
+          "criterion": "Support identifies the concern and verifies the outcome."
+        }
+      ],
+      "deduplication_policy": "reservation",
+      "provenance": {
+        "source_reference": "StayPilot public demonstration policy",
+        "source_observation": "Example policy for the synthetic StayPilot demonstration.",
+        "mock_route": "unspecified",
+        "operational_policy": "proposed_demo",
+        "validation_status": "mentor_validation_required",
+        "documented_reference": "StayPilot public demonstration policy",
+        "documented_workflow": "Example policy for the synthetic StayPilot demonstration."
+      }
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guest concierge | StayPilot AI</title>
+<style>
+body{margin:0;background:#f1f4e9;color:#1f2c1e;font-family:system-ui,sans-serif}main{max-width:42rem;margin:10vh auto;padding:2rem}.intro{max-width:32rem;line-height:1.6}a{color:#344d16}
+</style>
+</head>
+<body>
+<main><a href="/demo">StayPilot AI demo</a><h1>Guest concierge</h1>
+<p class="intro">This is a fictional reservation for exploring how StayPilot handles guest questions and requests.</p>
+<button type="button" data-concierge>Open stay support</button></main>
+<link rel="stylesheet" href="/guest-assets/concierge.css?v=publication">
+<script defer src="/guest-assets/voice.js?v=publication"></script>
+<script defer src="/guest-assets/concierge.js?v=auto-audio"></script>
+<button type="button" class="concierge-launch" data-concierge>Stay support</button>
+<dialog id="stay-concierge" aria-labelledby="concierge-title">
+  <header class="concierge-head"><div><h2 id="concierge-title">Stay concierge</h2><p class="concierge-context">StayPilot · Synthetic stay</p></div><button type="button" data-close aria-label="Close support">Close</button></header>
+  <nav class="concierge-tabs" aria-label="Stay support">
+    <button type="button" aria-pressed="true" data-support-tab="chat">Conversation</button>
+    <button type="button" aria-pressed="false" data-support-tab="requests">My requests</button>
+  </nav>
+  <div class="concierge-quick">
+    <button type="button" data-text="My Wi-Fi is not working.">Wi-Fi problem</button>
+    <button type="button" data-text="The heating is not working and there is no hot water.">Heating or hot water</button>
+    <button type="button" data-text="The apartment was dirty when I arrived.">Cleaning problem</button>
+    <button type="button" data-text="I cannot enter the apartment.">Cannot get inside</button>
+  </div>
+  <div id="concierge-messages" class="concierge-scroll" aria-label="Guest conversation"></div>
+  <div id="concierge-requests" class="concierge-scroll" hidden aria-label="Guest requests"></div>
+  <p id="concierge-status" role="status"></p>
+  <p id="concierge-support-state" aria-live="polite" hidden></p>
+  <form class="concierge-compose">
+    <div class="composer-shell">
+      <label class="voice-visually-hidden" for="concierge-message">Your message</label>
+      <textarea id="concierge-message" rows="2" maxlength="2000" required placeholder="Message the concierge…"></textarea>
+      <div class="composer-toolbar">
+        <div id="concierge-voice" hidden>
+          <button type="button" class="voice-icon" id="voice-attach" aria-label="Attach WAV audio" title="Attach WAV audio">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#263319" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 12 6-6a3 3 0 0 1 4 4l-8 8a4 4 0 0 1-6-6l8-8m-5 12 8-8"/></svg>
+          </button>
+          <input type="file" id="voice-file" hidden accept=".wav,audio/wav">
+          <button type="button" class="voice-icon" id="voice-start" aria-label="Start live dictation" title="Start live dictation">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#263319" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11v1a7 7 0 0 0 14 0v-1m-7 8v3"/></svg>
+          </button>
+          <button type="button" class="voice-icon" id="voice-stop" aria-label="Stop recording" title="Stop recording" hidden>
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#263319" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+          </button>
+          <button type="button" id="voice-cancel" aria-label="Cancel recording" hidden>Cancel</button>
+        </div>
+        <button class="primary voice-icon composer-send" type="submit" aria-label="Send message" title="Send message">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#263319" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>
+        </button>
+      </div>
+      <div id="voice-selection" hidden><span id="voice-filename"></span><button type="button" id="voice-remove">Remove audio</button></div>
+      <div id="voice-activity" hidden><canvas width="126" height="28" aria-hidden="true"></canvas><time id="voice-timer">0:00</time></div>
+      <small id="voice-feedback" role="status"></small>
+      <button type="button" id="voice-buffered" hidden>Record without live transcription</button>
+    </div>
+    <div class="composer-support"><button type="button" id="concierge-handoff">Speak to a person</button><button type="button" id="concierge-retry" hidden>Retry message</button></div>
+  </form>
+</dialog>
+</body>
+</html>

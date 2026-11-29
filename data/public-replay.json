@@ -1,0 +1,467 @@
+{
+  "digest": "74d8628a74537ab42464705762379251dec9470b5e75f5cb0b062f9fbde57b2a",
+  "at": "2027-01-16T10:00:00+01:00",
+  "timezone": "Europe/Berlin",
+  "places": [
+    {
+      "id": "demo-city",
+      "pms_id": "demo-city",
+      "parent": null,
+      "layer": "city",
+      "name": "Berlin",
+      "country": "DE"
+    },
+    {
+      "id": "demo-court",
+      "pms_id": "demo-court",
+      "parent": "demo-city",
+      "layer": "property",
+      "name": "Juniper Court",
+      "country": "DE"
+    },
+    {
+      "id": "demo-front",
+      "pms_id": "demo-front",
+      "parent": "demo-court",
+      "layer": "building",
+      "name": "Juniper Court Front",
+      "country": "DE"
+    },
+    {
+      "id": "demo-rear",
+      "pms_id": "demo-rear",
+      "parent": "demo-court",
+      "layer": "building",
+      "name": "Juniper Court Rear",
+      "country": "DE"
+    }
+  ],
+  "units": [
+    {
+      "id": "demo-front-a",
+      "pms_id": "demo-front-a",
+      "building_id": "demo-front",
+      "property_id": "demo-court",
+      "city_id": "demo-city",
+      "city": "Berlin",
+      "country": "DE",
+      "name": "Juniper Studio A",
+      "capacity": 2,
+      "equipment": [],
+      "wifi_available": true,
+      "checkout_default": "11:00",
+      "shared_system": "demo-shared-loop"
+    },
+    {
+      "id": "demo-front-b",
+      "pms_id": "demo-front-b",
+      "building_id": "demo-front",
+      "property_id": "demo-court",
+      "city_id": "demo-city",
+      "city": "Berlin",
+      "country": "DE",
+      "name": "Juniper Studio B",
+      "capacity": 2,
+      "equipment": [],
+      "wifi_available": true,
+      "checkout_default": "11:00",
+      "shared_system": "demo-shared-loop"
+    },
+    {
+      "id": "demo-rear-a",
+      "pms_id": "demo-rear-a",
+      "building_id": "demo-rear",
+      "property_id": "demo-court",
+      "city_id": "demo-city",
+      "city": "Berlin",
+      "country": "DE",
+      "name": "Juniper Loft C",
+      "capacity": 2,
+      "equipment": [],
+      "wifi_available": true,
+      "checkout_default": "11:00",
+      "shared_system": null
+    }
+  ],
+  "reservations": [
+    {
+      "id": "rsv-demo-replay-0",
+      "unit_id": "demo-front-a",
+      "arrival": "2027-01-15",
+      "departure": "2027-01-19",
+      "check_in": "15:00",
+      "check_out": "11:00",
+      "channel": "demo",
+      "lifecycle": "during_stay",
+      "payment": "paid",
+      "guests": 2,
+      "created_at": "2027-01-12T06:00:00+01:00"
+    },
+    {
+      "id": "rsv-demo-replay-1",
+      "unit_id": "demo-front-b",
+      "arrival": "2027-01-16",
+      "departure": "2027-01-19",
+      "check_in": "15:00",
+      "check_out": "11:00",
+      "channel": "demo",
+      "lifecycle": "pre_checkin",
+      "payment": "paid",
+      "guests": 2,
+      "created_at": "2027-01-12T06:00:00+01:00"
+    },
+    {
+      "id": "rsv-demo-replay-2",
+      "unit_id": "demo-rear-a",
+      "arrival": "2027-01-15",
+      "departure": "2027-01-19",
+      "check_in": "15:00",
+      "check_out": "11:00",
+      "channel": "demo",
+      "lifecycle": "during_stay",
+      "payment": "paid",
+      "guests": 2,
+      "created_at": "2027-01-12T06:00:00+01:00"
+    }
+  ],
+  "conversations": [
+    {
+      "id": "demo-conversation-0",
+      "reservation_id": "rsv-demo-replay-0",
+      "channel": "demo",
+      "latest_activity_at": "2027-01-16T09:00:00+01:00",
+      "messages": [
+        {
+          "id": "demo-front-report",
+          "at": "2027-01-16T09:00:00+01:00",
+          "role": "guest",
+          "actor_id": null,
+          "attachment_count": 0,
+          "excerpt": "There is no hot water and the radiators are cold."
+        }
+      ]
+    },
+    {
+      "id": "demo-conversation-2",
+      "reservation_id": "rsv-demo-replay-2",
+      "channel": "demo",
+      "latest_activity_at": "2027-01-16T09:00:00+01:00",
+      "messages": [
+        {
+          "id": "demo-boiler-report",
+          "at": "2027-01-16T09:00:00+01:00",
+          "role": "guest",
+          "actor_id": null,
+          "attachment_count": 0,
+          "excerpt": "The heating does not work and there is no hot water in the rear loft."
+        }
+      ]
+    }
+  ],
+  "people": [
+    {
+      "id": "demo-team",
+      "parent_id": null,
+      "kind": "team",
+      "label": "Demo property team",
+      "city": "Berlin",
+      "languages": [
+        "en"
+      ],
+      "status": "active"
+    }
+  ],
+  "jobs": [],
+  "knowledge": [
+    {
+      "id": "demo-shared-heating-guide",
+      "revision": 1,
+      "author_id": "demo-team",
+      "at": "2027-01-16T07:00:00+01:00",
+      "status": "active",
+      "ai_eligible": true,
+      "resource_ids": [
+        "demo-front"
+      ],
+      "title": "Juniper heating topology",
+      "reviewed_summary": "The two front studios share a heating loop. The rear loft has its own boiler.",
+      "freshness": "corroborated_structure"
+    }
+  ],
+  "devices": [],
+  "access_windows": [],
+  "notices": [
+    {
+      "id": "demo-maintenance-notice",
+      "at": "2027-01-16T07:00:00+01:00",
+      "topic": "Shared heating interruption",
+      "building_id": "demo-front",
+      "effective_from": "2027-01-16T08:00:00+01:00",
+      "estimated_end": "2027-01-16T16:00:00+01:00"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "S01",
+      "title": "Independent apartment boiler",
+      "description": "Fictional operational replay for the public demo.",
+      "supported": true,
+      "reservation_ids": [
+        "rsv-demo-replay-2"
+      ],
+      "unit_ids": [
+        "demo-rear-a"
+      ],
+      "events": [
+        {
+          "id": "S01-01",
+          "at": "2027-01-16T11:00:00+01:00",
+          "kind": "guest_message",
+          "reservation_id": "rsv-demo-replay-2",
+          "unit_id": "demo-rear-a",
+          "conditional": false,
+          "summary": "The heating is not working in the rear loft.",
+          "prerequisite": null
+        },
+        {
+          "id": "S01-02",
+          "at": "2027-01-16T12:00:00+01:00",
+          "kind": "technician_note",
+          "reservation_id": "rsv-demo-replay-2",
+          "unit_id": "demo-rear-a",
+          "conditional": true,
+          "summary": "A technician is available pending approval.",
+          "prerequisite": "call_vendor"
+        },
+        {
+          "id": "S01-03",
+          "at": "2027-01-16T13:00:00+01:00",
+          "kind": "owner_note",
+          "reservation_id": "rsv-demo-replay-2",
+          "unit_id": "demo-rear-a",
+          "conditional": true,
+          "summary": "Approval is still outstanding.",
+          "prerequisite": "contact_owner"
+        },
+        {
+          "id": "S01-04",
+          "at": "2027-01-16T14:00:00+01:00",
+          "kind": "guest_message",
+          "reservation_id": "rsv-demo-replay-2",
+          "unit_id": "demo-rear-a",
+          "conditional": false,
+          "summary": "The apartment is cold. Could I move to a hotel?",
+          "prerequisite": null
+        },
+        {
+          "id": "S01-05",
+          "at": "2027-01-16T15:00:00+01:00",
+          "kind": "technician_note",
+          "reservation_id": "rsv-demo-replay-2",
+          "unit_id": "demo-rear-a",
+          "conditional": true,
+          "summary": "A component may need replacement.",
+          "prerequisite": "confirm_visit"
+        },
+        {
+          "id": "S01-06",
+          "at": "2027-01-16T16:00:00+01:00",
+          "kind": "guest_message",
+          "reservation_id": "rsv-demo-replay-2",
+          "unit_id": "demo-rear-a",
+          "conditional": false,
+          "summary": "The heating still does not work. We want a refund.",
+          "prerequisite": null
+        },
+        {
+          "id": "S01-07",
+          "at": "2027-01-16T17:00:00+01:00",
+          "kind": "owner_note",
+          "reservation_id": "rsv-demo-replay-2",
+          "unit_id": "demo-rear-a",
+          "conditional": true,
+          "summary": "The owner asks for further review.",
+          "prerequisite": "ask_owner_about_repair"
+        }
+      ]
+    },
+    {
+      "id": "S02",
+      "title": "Late arrival and keypad fault",
+      "description": "Fictional operational replay for the public demo.",
+      "supported": true,
+      "reservation_ids": [
+        "rsv-demo-replay-1"
+      ],
+      "unit_ids": [
+        "demo-front-b"
+      ],
+      "events": [
+        {
+          "id": "S02-01",
+          "at": "2027-01-16T10:18:00+01:00",
+          "kind": "device_alert",
+          "reservation_id": "rsv-demo-replay-1",
+          "unit_id": "demo-front-b",
+          "conditional": false,
+          "summary": "A low battery alert was recorded.",
+          "prerequisite": null
+        },
+        {
+          "id": "S02-02",
+          "at": "2027-01-16T12:12:00+01:00",
+          "kind": "guest_message",
+          "reservation_id": "rsv-demo-replay-1",
+          "unit_id": "demo-front-b",
+          "conditional": false,
+          "summary": "My arrival will be delayed.",
+          "prerequisite": null
+        },
+        {
+          "id": "S02-03",
+          "at": "2027-01-16T18:00:00+01:00",
+          "kind": "access_log",
+          "reservation_id": "rsv-demo-replay-1",
+          "unit_id": "demo-front-b",
+          "conditional": false,
+          "summary": "The courtyard gate opened.",
+          "prerequisite": null
+        },
+        {
+          "id": "S02-04",
+          "at": "2027-01-16T18:06:00+01:00",
+          "kind": "access_log",
+          "reservation_id": "rsv-demo-replay-1",
+          "unit_id": "demo-front-b",
+          "conditional": false,
+          "summary": "The lobby door opened.",
+          "prerequisite": null
+        },
+        {
+          "id": "S02-05",
+          "at": "2027-01-16T18:12:00+01:00",
+          "kind": "access_log",
+          "reservation_id": "rsv-demo-replay-1",
+          "unit_id": "demo-front-b",
+          "conditional": false,
+          "summary": "The unit keypad failed to open.",
+          "prerequisite": null
+        },
+        {
+          "id": "S02-06",
+          "at": "2027-01-16T18:18:00+01:00",
+          "kind": "guest_message",
+          "reservation_id": "rsv-demo-replay-1",
+          "unit_id": "demo-front-b",
+          "conditional": false,
+          "summary": "I cannot enter. The entry code does not work.",
+          "prerequisite": null
+        },
+        {
+          "id": "S02-07",
+          "at": "2027-01-16T18:24:00+01:00",
+          "kind": "guest_call",
+          "reservation_id": "rsv-demo-replay-1",
+          "unit_id": "demo-front-b",
+          "conditional": false,
+          "summary": "Staff have been asked to review the fallback.",
+          "prerequisite": null
+        },
+        {
+          "id": "S02-08",
+          "at": "2027-01-16T18:30:00+01:00",
+          "kind": "guest_message",
+          "reservation_id": "rsv-demo-replay-1",
+          "unit_id": "demo-front-b",
+          "conditional": false,
+          "summary": "I still cannot enter the apartment.",
+          "prerequisite": null
+        },
+        {
+          "id": "S02-09",
+          "at": "2027-01-16T18:36:00+01:00",
+          "kind": "guest_message",
+          "reservation_id": "rsv-demo-replay-1",
+          "unit_id": "demo-front-b",
+          "conditional": true,
+          "summary": "I found the backup key box. Can you help me with access?",
+          "prerequisite": "refer_keybox"
+        },
+        {
+          "id": "S02-10",
+          "at": "2027-01-16T18:42:00+01:00",
+          "kind": "guest_message",
+          "reservation_id": "rsv-demo-replay-1",
+          "unit_id": "demo-front-b",
+          "conditional": true,
+          "summary": "I got inside. There is no hot water and the radiators are cold.",
+          "prerequisite": "confirm_entry"
+        }
+      ]
+    },
+    {
+      "id": "S04",
+      "title": "Shared heating supply",
+      "description": "Fictional operational replay for the public demo.",
+      "supported": true,
+      "reservation_ids": [
+        "rsv-demo-replay-0"
+      ],
+      "unit_ids": [
+        "demo-front-a"
+      ],
+      "events": [
+        {
+          "id": "S04-01",
+          "at": "2027-01-16T10:30:00+01:00",
+          "kind": "guest_message",
+          "reservation_id": "rsv-demo-replay-0",
+          "unit_id": "demo-front-a",
+          "conditional": false,
+          "summary": "The radiators are cold and there is no hot water.",
+          "prerequisite": null
+        },
+        {
+          "id": "S04-02",
+          "at": "2027-01-16T11:30:00+01:00",
+          "kind": "technician_note",
+          "reservation_id": "rsv-demo-replay-0",
+          "unit_id": "demo-front-a",
+          "conditional": true,
+          "summary": "A simulated site review confirmed a dated central heating notice.",
+          "prerequisite": "visit_front_building"
+        },
+        {
+          "id": "S04-03",
+          "at": "2027-01-16T16:30:00+01:00",
+          "kind": "guest_message",
+          "reservation_id": "rsv-demo-replay-0",
+          "unit_id": "demo-front-a",
+          "conditional": false,
+          "summary": "There is still no hot water in the front building.",
+          "prerequisite": null
+        },
+        {
+          "id": "S04-04",
+          "at": "2027-01-16T17:30:00+01:00",
+          "kind": "technician_note",
+          "reservation_id": "rsv-demo-replay-0",
+          "unit_id": "demo-front-a",
+          "conditional": true,
+          "summary": "The duty team is reviewing the outage.",
+          "prerequisite": "call_building_management"
+        },
+        {
+          "id": "S04-05",
+          "at": "2027-01-16T18:48:00+01:00",
+          "kind": "arrival",
+          "reservation_id": "rsv-demo-replay-0",
+          "unit_id": "demo-front-a",
+          "conditional": false,
+          "summary": "A scheduled arrival does not establish a failure.",
+          "prerequisite": null
+        }
+      ]
+    }
+  ]
+}

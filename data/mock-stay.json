@@ -1,0 +1,17 @@
+{
+  "source": "synthetic_public_demo",
+  "unit": {
+    "name": "Juniper Demo Loft",
+    "city": "Berlin",
+    "country": "DE"
+  },
+  "reservation": {
+    "reference": "rsv-demo-juniper-a",
+    "check_in": "2026-12-11",
+    "check_out": "2026-12-14",
+    "check_in_time": "15:00",
+    "check_out_time": "11:00",
+    "guest_count": 2,
+    "timezone": "Europe/Berlin"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "source": "synthetic_public_demo",
+  "entries": [
+    {
+      "question": "How do I cancel my stay?",
+      "answer": "Use your reservation page or message the booking platform for assistance."
+    },
+    {
+      "question": "How can I get an invoice for my stay?",
+      "answer": "Open your reservation page and select the invoice section."
+    },
+    {
+      "question": "When is checkout?",
+      "answer": "Check the time in your reservation, and ask support if guidance differs."
+    },
+    {
+      "question": "When is check-in?",
+      "answer": "Review the local check-in time shown for your booking."
+    },
+    {
+      "question": "Is parking available?",
+      "answer": "Ask support to verify available options before travelling."
+    },
+    {
+      "question": "Can I bring a pet?",
+      "answer": "Ask support to verify the selected reservation's policy."
+    },
+    {
+      "question": "Where can I find Wi-Fi help?",
+      "answer": "Use the concierge to report a connection problem."
+    },
+    {
+      "question": "How can I reach a person?",
+      "answer": "Use Speak to a person in the concierge."
+    },
+    {
+      "question": "Can I move to another unit?",
+      "answer": "Staff review suitability and availability before asking for consent."
+    }
+  ]
+}
