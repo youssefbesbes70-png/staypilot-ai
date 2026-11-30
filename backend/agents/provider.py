@@ -34,7 +34,7 @@ class Settings:
                                           "LLM_TIMEOUT_SECONDS", "LLM_PROVIDER"}:
                     values[name] = value.strip().strip("\"'")
         def get(name, default):
-            return os.environ.get(name, values.get(name, default))
+            return os.environ.get(name, values.get(name, default)).strip()
 
         try:
             timeout = max(2, min(30, float(get("LLM_TIMEOUT_SECONDS", "12"))))

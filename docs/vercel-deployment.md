@@ -41,7 +41,7 @@ Stay within the provider quotas. Set provider-side hard usage caps where offered
 ## 4. Deploy and protect access
 
 1. Click **Deploy**. After success, visit the Vercel HTTPS URL at `/api/health`. It exercises startup and reports app availability independently of partner availability.
-2. In your chosen judging browser, open `/demo`. Enter username `judge` and the deployment password in the HTTP Basic prompt. Keep the guest, Operations and Docs tabs in that same browser profile. The browser receives a secure, HttpOnly, same-site session cookie valid for two hours. A second browser gets **409** while the first lease is active. The password alone does not authorize API or WebSocket requests.
+2. Open the production root URL and enter the demo password on the StayPilot sign-in page. Guest and Operations tabs in the same browser profile share the two-hour session. Use **Sign out** on the demo landing page to release the session for another browser.
 3. If you must switch browser immediately, rotate the password in Vercel and redeploy. Access and staff/guest cookies from the previous password cease to work on the new deployment. If Vercel platform protection prompts first, sign in there if enabled, then use the appâ€™s judging credentials.
 4. Confirm that an incognito request to `/operations` or `/api/tickets` without a session returns **401**. Use a single dedicated Neon database per deployment. Do not enter actual guest data. End the demo by disabling partner flags and redeploying or removing public routing.
 

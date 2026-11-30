@@ -10,7 +10,7 @@ from fastapi import FastAPI, Request
 from sqlalchemy import select
 from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from .config import FRONTEND_DIR, database_path
@@ -72,9 +72,9 @@ def create_app(db_path: Path | None = None, arbio_path: Path | None = None, llm_
             app.state.partners = Partners(sessions=app.state.session_factory if engine.dialect.name == "postgresql" else None)
             app.state.demo_guest_token = digest(password.encode(), b"staypilot-guest", "sha256").hex() if hosted else token_urlsafe(32)
             app.state.demo_staff_token = digest(password.encode(), b"staypilot-staff", "sha256").hex() if hosted else token_urlsafe(32)
-            clock = getenv("STAYPILOT_DEMO_CLOCK")
+            clock = getenv("STAYPILOT_DEMO_CLOCK", "2026-12-12T12:00:00+00:00" if hosted else "").strip()
             app.state.demo_clock = datetime.fromisoformat(clock) if clock else None
-            app.state.synthetic_analytics = getenv("STAYPILOT_SYNTHETIC_ANALYTICS") == "true"
+            app.state.synthetic_analytics = getenv("STAYPILOT_SYNTHETIC_ANALYTICS", "true" if hosted else "").strip().lower() in {"true", "1", "yes"}
             if app.state.demo_clock and app.state.demo_clock.utcoffset() is None:
                 raise ValueError("STAYPILOT_DEMO_CLOCK requires an explicit UTC offset")
             with TemporaryDirectory(prefix="staypilot-replay-") as folder:
@@ -146,8 +146,13 @@ def create_app(db_path: Path | None = None, arbio_path: Path | None = None, llm_
         return response
 
     @app.get("/demo", include_in_schema=False)
-    def demo() -> FileResponse:
-        return FileResponse(FRONTEND_DIR / "operations" / "demo.html", media_type="text/html")
+    def demo():
+        path = FRONTEND_DIR / "operations" / "demo.html"
+        if not hosted:
+            return FileResponse(path, media_type="text/html")
+        html = path.read_text(encoding="utf-8")
+        logout = '<form method="post" action="/demo/logout"><button type="submit">Sign out</button></form>'
+        return HTMLResponse(html.replace("</main>", f"{logout}</main>"))
 
     @app.get("/operations", include_in_schema=False)
     def operations(request: Request) -> FileResponse:

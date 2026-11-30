@@ -29,7 +29,8 @@ def test_postgres_hosted_work_replay_and_access_survive_new_instances(monkeypatc
     url = os.environ["STAYPILOT_TEST_DATABASE_URL"]
     monkeypatch.setenv("DATABASE_URL", url)
     monkeypatch.setenv("STAYPILOT_DEMO_PASSWORD", "synthetic-test-password-not-for-deployment")
-    monkeypatch.setenv("STAYPILOT_DEMO_CLOCK", "2026-12-12T12:00:00+00:00")
+    monkeypatch.delenv("STAYPILOT_DEMO_CLOCK", raising=False)
+    monkeypatch.delenv("STAYPILOT_SYNTHETIC_ANALYTICS", raising=False)
     monkeypatch.setenv("GRADIUM_ENABLED", "true")
     monkeypatch.setenv("GRADIUM_API_KEY", "fake-test-key")
 
@@ -55,7 +56,16 @@ def test_postgres_hosted_work_replay_and_access_survive_new_instances(monkeypatc
         assert first.get("/operations").status_code == 401
         assert first.get("/api/tickets", auth=credentials).status_code == 401
         assert first.get("/", follow_redirects=False).headers["location"] == "/demo"
-        assert first.get("/demo", auth=credentials).status_code == 200
+        assert first.app.state.demo_clock.isoformat() == "2026-12-12T12:00:00+00:00"
+        assert first.app.state.synthetic_analytics
+        assert "Demo password" in first.get("/").text
+        assert first.post("/demo/login", headers=origin, data={"password": "incorrect"}).status_code == 401
+        assert first.post("/demo/login", data={"password": credentials[1]}).status_code == 403
+        assert "Sign out" in first.post("/demo/login", headers=origin, data={"password": credentials[1]}).text
+        conflict = second.post("/demo/login", headers=origin, data={"password": credentials[1]})
+        assert conflict.status_code == 409
+        assert "Another browser" in conflict.text
+        assert first.get("/demo").status_code == 200
         assert second.get("/demo", auth=credentials).status_code == 409
         second.cookies.set(COOKIE, first.cookies.get(COOKIE), domain="testserver.local", path="/")
         assert first.get("/guest/demo").status_code == 200
@@ -103,3 +113,8 @@ def test_postgres_hosted_work_replay_and_access_survive_new_instances(monkeypatc
         assert len(cold.get(path).json()["outcomes"]) == 1
         assert cold.get("/guest/demo").status_code == 200
         assert 429 in [cold.post(route, json=body, headers=origin).status_code for _ in range(13)]
+        assert cold.post("/demo/logout", headers=origin).status_code == 200
+        assert cold.cookies.get(COOKIE) is None
+        assert "Demo password" in cold.get("/").text
+        with client() as new_browser:
+            assert new_browser.post("/demo/login", headers=origin, data={"password": credentials[1]}).status_code == 200

@@ -19,7 +19,7 @@ def partner_settings():
             key, sep, value = line.partition("=")
             if sep and key.strip().startswith(("GRADIUM_", "TAVILY_", "CLICKHOUSE_")):
                 values[key.strip()] = value.strip().strip("'\"")
-    values.update({key: value for key, value in environ.items()
+    values.update({key: value.strip() for key, value in environ.items()
                    if key.startswith(("GRADIUM_", "TAVILY_", "CLICKHOUSE_"))})
     return values
 
