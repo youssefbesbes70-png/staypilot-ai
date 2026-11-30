@@ -38,10 +38,12 @@ as Vercel Secrets. The existing Neon URL and demo password were preserved.
 | --- | --- |
 | Public production entry, health and access boundary | Verified live |
 | Sign-in, browser conflict, logout, PostgreSQL state across app instances, rate limits, Scenario Lab | Passed against disposable local PostgreSQL |
-| Authenticated production guest reservation, concierge and Operations | Requires the existing demo password |
-| Gemini response and Tavily search | Production configuration confirmed. Authenticated smoke tests pending. |
-| Gradium controls, genuine live transcription, automatic playback and buffered fallback | Production configuration confirmed. Synthetic ASGI relay and Node voice tests passed. Live browser checks pending. |
-| ClickHouse sync, repeat sync without duplicates, Neon persistence after a fresh invocation | Authenticated production checks pending. |
+| Authenticated production guest reservation and Operations | Verified. Both returned HTTP 200. Sign-out returned HTTP 303. |
+| Gemini | Live guest-turn check failed. A separate synthetic request using the configured key reproduced a provider authentication error. A production Gemini reply remains unverified. |
+| Gradium | Live WebSocket transcript arrived before finish. Buffered WAV transcription returned text. Speech synthesis returned nonempty WAV audio. Browser microphone capture and autoplay remain unverified. |
+| Tavily | Fresh production research returned four usable sources. |
+| ClickHouse | Two successive production syncs returned identical nonzero aggregates with no queued rows. This verifies repeat-sync behavior for the tested run. |
+| Neon | A new synthetic guest turn was read over a fresh client connection. A cold-start production test was not performed. |
 
 The suite passed 120 Python tests including the TLS PostgreSQL regression and all four Node voice tests.
 Vercel documents Python WebSockets with Fluid compute, which this project enables. The deployed
@@ -67,3 +69,61 @@ fallback remains available when streaming fails.
 No additional dashboard changes are required for the configuration above. Credential rotation
 belongs in Vercel Project Settings under **Environment Variables** and requires a fresh Production
 deployment. [Vercel environment variable management](https://vercel.com/docs/cli/env)
+
+## Permanent domain and deployment URLs
+
+A fresh HTTP comparison on 30 November 2026 showed that the permanent domain and the
+current individual deployment URL resolve to the same Ready deployment in Vercel.
+The permanent domain serves the app (`/` 307 to `/demo`, sign-in 200, health 200,
+unauthenticated partner API 401). The individual URL redirects the equivalent requests
+to Vercel SSO with HTTP 302 before the app handles them. The preceding individual URL
+showed the same SSO redirect. The app's secure session cookie is scoped to the host
+that issued it. Start at the permanent domain and use that host throughout a demo session.
+Deployment Protection remains enabled.
+
+The project owner confirmed that all four integrations showed **Configured** and ran the
+authenticated smoke test on the permanent domain. The live results are recorded above.
+The original Gemini key was rejected by Google's API during a separate synthetic probe.
+The production guest response does not expose the provider's error reason, so the
+provider error was observed directly rather than inferred from the smoke test assertion.
+The project owner replaced the Production key. Vercel reports the resulting deployment
+as Ready on the permanent alias and the public health check returns HTTP 200. A fresh
+authenticated turn with the replacement key is pending. Use `--gemini-only` for that check.
+Google lists standard input and output for the project's default `gemini-3.8-flash` model
+on its Free Tier. Access and quota depend on the Google project that issued the key.
+[Gemini Developer API pricing](https://ai.google.dev/gemini-api/docs/pricing)
+[Vercel environment variable types](https://vercel.com/changelog/environment-variables-now-use-config-and-secret-types)
+
+## Run the authenticated HTTP checks
+
+From the publication repository in a terminal, run the command below. It prompts for
+the existing password without echoing it, or uses an environment variable supplied by
+your secret manager. Sign out in other browsers first to release the single demo session.
+Use only synthetic speech in the file and supply a mono 24 kHz, 16-bit PCM WAV lasting
+up to ten seconds.
+
+```powershell
+.\.venv\Scripts\python.exe scripts/verify-production.py --wav C:\path\to\synthetic-speech.wav
+```
+
+The script sends a synthetic Wi-Fi message, checks its returned Gemini mode, reads the
+stored turn through a fresh client, tests Gradium's WebSocket and buffered endpoints,
+checks the generated WAV, requests a fresh Tavily search, and compares two successive
+ClickHouse aggregates. It prints check names and results. A fresh client connection
+demonstrates persistence across requests. Identifying a different Vercel worker or forcing
+a cold start requires separate infrastructure evidence.
+
+## Verify browser microphone and automatic playback
+
+1. Use a desktop Chrome or Edge tab on [the permanent domain](https://staypilot-ai-six.vercel.app).
+   Sign in and choose **Guest Concierge**. Open developer tools, select **Network** and filter
+   for **WS**. In the concierge, click the microphone and allow access for this site.
+2. Say "The Wi-Fi is slow in the apartment. Can you help?" Pause briefly before clicking
+   **Stop**. Confirm that transcript text appears before stopping and that the browser shows
+   an HTTP 101 upgrade for `/api/guest/voice/stream` with text frames while the microphone is active.
+3. Review the transcript and click **Send**. Wait for the reply and listen for audio to start
+   automatically, without clicking Play. Check that `POST /api/guest/voice/speak/<message-id>`
+   returned HTTP 200 with `audio/wav`. If browser autoplay is blocked, check that the offered
+   Play control plays the same reply once and record autoplay as blocked in that browser.
+4. Attach the synthetic WAV in the concierge and confirm that the buffered `/transcribe`
+   request produces editable text. Sign out at the end.
