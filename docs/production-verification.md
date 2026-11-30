@@ -39,7 +39,7 @@ as Vercel Secrets. The existing Neon URL and demo password were preserved.
 | Public production entry, health and access boundary | Verified live |
 | Sign-in, browser conflict, logout, PostgreSQL state across app instances, rate limits, Scenario Lab | Passed against disposable local PostgreSQL |
 | Authenticated production guest reservation and Operations | Verified. Both returned HTTP 200. Sign-out returned HTTP 303. |
-| Gemini | Live guest-turn check failed. A separate synthetic request using the configured key reproduced a provider authentication error with the original key. A later run with the replacement key reported `provider_unavailable`. A production Gemini reply remains unverified. |
+| Gemini | Verified. A fresh authenticated guest turn returned an assistant reply in Gemini mode using `gemini-3.5-flash-lite`. |
 | Gradium | Live WebSocket transcript arrived before finish. Buffered WAV transcription returned text. Speech synthesis returned nonempty WAV audio. Browser microphone capture and autoplay remain unverified. |
 | Tavily | Fresh production research returned four usable sources. |
 | ClickHouse | Two successive production syncs returned identical nonzero aggregates with no queued rows. This verifies repeat-sync behavior for the tested run. |
@@ -92,7 +92,9 @@ provider call reported `provider_unavailable`. That code groups multiple failure
 Production now uses `gemini-3.5-flash-lite`, which Google lists for standard Free Tier
 input and output. The JSON schema, low thinking setting, validation and deterministic
 fallback stay in place. Future audits distinguish HTTP 503 from other upstream server
-and transport errors. Rerun `--gemini-only` to verify the new model with the existing key.
+and transport errors. An authenticated `--gemini-only` run on the permanent domain
+verified that `gemini-3.5-flash-lite` returned a reply in Gemini mode after deployment
+of application commit `0d090d8`.
 [Gemini Developer API pricing](https://ai.google.dev/gemini-api/docs/pricing)
 [Vercel environment variable types](https://vercel.com/changelog/environment-variables-now-use-config-and-secret-types)
 
