@@ -13,7 +13,7 @@ Built for **Big Berlin Hack 2026 — Arbio Challenge**. This edition runs entire
 
 | Demo | Availability |
 | --- | --- |
-| Live demo | Deployment pending. Run the local judge demo below. |
+| Live demo | [Open StayPilot AI](https://staypilot-ai-six.vercel.app) (demo password required). |
 | Demo video | Recording and publication pending. |
 
 [Application screenshots](#application-screenshots) · [Demo walkthrough](docs/demo.md)
