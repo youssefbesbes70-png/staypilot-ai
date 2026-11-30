@@ -63,6 +63,26 @@ def stream(wav_path, client):
         raise TimeoutError
 
 
+def gemini_audit_status(client, message_id):
+    events = client.get("/api/audit", params={"limit": 100}).raise_for_status().json()
+    received = next((event for event in events if event["event_type"] == "guest_message_received"
+                     and event["details"].get("message_id") == message_id), None)
+    if received is None:
+        return "audit entry unavailable"
+    decision = next((event for event in reversed(events) if event["id"] > received["id"]
+                     and event["conversation_id"] == received["conversation_id"]
+                     and event["event_type"] in {"agent_decision", "guest_message_received"}), None)
+    if decision is None or decision["event_type"] != "agent_decision":
+        return "decision unavailable"
+    status = decision["details"].get("status")
+    allowed = {"validated", "disabled", "missing_key", "sdk_unavailable", "invalid_request_or_key",
+               "authentication", "permission", "model_unavailable", "quota", "timeout",
+               "malformed_output", "provider_unavailable", "provider_http_503",
+               "provider_server_error", "provider_transport_error", "emergency_fast_path",
+               "untrusted_instruction", "private_input_withheld"}
+    return status if status in allowed else "unrecognized decision status"
+
+
 def sign_out(client):
     response = client.post('/demo/logout')
     assert response.status_code == 303 and not client.cookies.get('__Host-staypilot_access')
@@ -93,7 +113,7 @@ def main():
         try:
             for path in ("/guest/demo", "/operations"):
                 results.append(check(path, lambda: client.get(path).raise_for_status().status_code))
-            marker = uuid4().hex[:10]
+            marker = uuid4().hex[:10].translate(str.maketrans("0123456789", "ghijklmnop"))
             message = f"The Wi-Fi is slow in my apartment. Could you help? Demo check {marker}."
             turn = client.post("/api/guest/support/messages", json={"message": message, "request_id": marker})
 
@@ -102,7 +122,10 @@ def main():
                 mode = result.get("mode")
                 if mode not in {"gemini", "deterministic", "human_queue"}:
                     mode = "unknown"
-                assert mode == "gemini", f"turn mode was {mode}"
+                if mode != "gemini":
+                    guest = next((row for row in result["state"]["messages"] if row["body"] == message), None)
+                    reason = gemini_audit_status(client, guest["id"]) if guest else "guest message unavailable"
+                    raise AssertionError(f"turn mode was {mode}, audit status: {reason}")
                 assert result.get("assistant_message_id"), "no assistant message returned"
                 model = client.get("/api/agent/status").raise_for_status().json()["model"]
                 return f"{model} returned a reply in Gemini mode"

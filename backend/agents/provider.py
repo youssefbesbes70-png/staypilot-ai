@@ -89,10 +89,11 @@ class GeminiProvider:
             raise ProviderError({
                 400: "invalid_request_or_key", 401: "authentication", 403: "permission",
                 404: "model_unavailable", 429: "quota", 504: "timeout",
+                500: "provider_server_error", 502: "provider_server_error", 503: "provider_http_503",
             }.get(error.code, "provider_unavailable")) from None
         except (httpx2.TimeoutException, TimeoutError):
             raise ProviderError("timeout") from None
         except (ValidationError, ValueError):
             raise ProviderError("malformed_output") from None
         except (httpx2.HTTPError, OSError):
-            raise ProviderError("provider_unavailable") from None
+            raise ProviderError("provider_transport_error") from None

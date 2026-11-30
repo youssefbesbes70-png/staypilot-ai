@@ -39,7 +39,7 @@ as Vercel Secrets. The existing Neon URL and demo password were preserved.
 | Public production entry, health and access boundary | Verified live |
 | Sign-in, browser conflict, logout, PostgreSQL state across app instances, rate limits, Scenario Lab | Passed against disposable local PostgreSQL |
 | Authenticated production guest reservation and Operations | Verified. Both returned HTTP 200. Sign-out returned HTTP 303. |
-| Gemini | Live guest-turn check failed. A separate synthetic request using the configured key reproduced a provider authentication error. A production Gemini reply remains unverified. |
+| Gemini | Live guest-turn check failed. A separate synthetic request using the configured key reproduced a provider authentication error with the original key. A later run with the replacement key reported `provider_unavailable`. A production Gemini reply remains unverified. |
 | Gradium | Live WebSocket transcript arrived before finish. Buffered WAV transcription returned text. Speech synthesis returned nonempty WAV audio. Browser microphone capture and autoplay remain unverified. |
 | Tavily | Fresh production research returned four usable sources. |
 | ClickHouse | Two successive production syncs returned identical nonzero aggregates with no queued rows. This verifies repeat-sync behavior for the tested run. |
@@ -87,10 +87,12 @@ The original Gemini key was rejected by Google's API during a separate synthetic
 The production guest response does not expose the provider's error reason, so the
 provider error was observed directly rather than inferred from the smoke test assertion.
 The project owner replaced the Production key. Vercel reports the resulting deployment
-as Ready on the permanent alias and the public health check returns HTTP 200. A fresh
-authenticated turn with the replacement key is pending. Use `--gemini-only` for that check.
-Google lists standard input and output for the project's default `gemini-3.8-flash` model
-on its Free Tier. Access and quota depend on the Google project that issued the key.
+as Ready on the permanent alias and the public health check returns HTTP 200. The repeat authenticated guest turn returned deterministic mode. The replacement key's
+provider call reported `provider_unavailable`. That code groups multiple failure causes.
+Production now uses `gemini-3.5-flash-lite`, which Google lists for standard Free Tier
+input and output. The JSON schema, low thinking setting, validation and deterministic
+fallback stay in place. Future audits distinguish HTTP 503 from other upstream server
+and transport errors. Rerun `--gemini-only` to verify the new model with the existing key.
 [Gemini Developer API pricing](https://ai.google.dev/gemini-api/docs/pricing)
 [Vercel environment variable types](https://vercel.com/changelog/environment-variables-now-use-config-and-secret-types)
 
