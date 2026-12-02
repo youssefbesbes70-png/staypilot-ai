@@ -11,10 +11,9 @@ StayPilot turns guest messages into validated troubleshooting, prioritized work,
 
 Built for **Big Berlin Hack 2026 — Arbio Challenge**. This edition runs entirely on fictional stays and operational records.
 
-| Demo | Availability |
-| --- | --- |
-| Live demo | [Open StayPilot AI](https://staypilotai.vercel.app) (public synthetic demo). |
-| Demo video | Recording and publication pending. |
+**[Live Demo](https://staypilotai.vercel.app/) | [Watch Demo Video](https://drive.google.com/file/d/1ou9JttH-9p2BCZkgpr6yymkusZwukH4V/view?usp=sharing)**
+
+[![Watch the StayPilot AI demo video](docs/screenshots/landing.jpg)](https://drive.google.com/file/d/1ou9JttH-9p2BCZkgpr6yymkusZwukH4V/view?usp=sharing)
 
 [Application screenshots](#application-screenshots) · [Demo walkthrough](docs/demo.md)
 
