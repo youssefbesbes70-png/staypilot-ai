@@ -9,7 +9,7 @@ production hostname remains assigned as a working alias. The preferred
 `staypilot-ai.vercel.app` and `staypilot-demo.vercel.app` were already serving deployments.
 Deployment-specific URLs remain unsuitable for portfolio links and may require Vercel SSO.
 
-The anonymous application was deployed and verified on Vercel Production from `428d0ed`. A follow-up fixed the concurrency handoff from completed voice streams to HTTP message submission. Two fresh Chrome contexts
+The anonymous application was deployed and verified on Vercel Production from `428d0ed`. Application commit `a44d620` fixed the concurrency handoff from completed voice streams to HTTP message submission. Two fresh Chrome contexts
 started simultaneously, established different secure HTTP-only cookies, and each processed
 a different synthetic guest request. Their tickets, conversations, and cases stayed separate.
 The same browser retained its state on reload and in another tab. Scenario Lab loaded
@@ -20,7 +20,7 @@ A foreign-origin reset returned 403. API docs and the restricted source-data rou
 | Production check | Result |
 | --- | --- |
 | Gemini | Actual guest replies returned Gemini mode with `gemini-3.5-flash-lite`. |
-| Gradium | An actual WebSocket produced a transcript before finish, buffered WAV produced text, and synthesis returned valid nonempty WAV audio. |
+| Gradium | An actual WebSocket produced a transcript before finish, buffered WAV produced text, and synthesis returned valid nonempty WAV audio. On `a44d620`, a clean production Chromium run also verified synthetic microphone input, text before Stop, completed transcript submission, and automatic playback. Physical microphone behavior and autoplay in other browsers were outside this test. |
 | Tavily | An actual noncached research request returned three usable public sources. |
 | ClickHouse | Actual sync created nonzero metrics and an immediate repeat returned identical totals. A second production check proved that a fresh visitor's empty metrics stayed empty while a separately populated visitor had nonzero metrics. |
 | Neon | Browser reload and a new tab retained the correct visitor state. Separate local app instances also passed shared TLS PostgreSQL persistence and isolation. A forced Vercel cold-start test was outside this run. |
