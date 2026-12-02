@@ -13,7 +13,7 @@ Built for **Big Berlin Hack 2026 — Arbio Challenge**. This edition runs entire
 
 | Demo | Availability |
 | --- | --- |
-| Live demo | [Open StayPilot AI](https://staypilot-ai-six.vercel.app) (demo password required). |
+| Live demo | [Open StayPilot AI](https://staypilotai.vercel.app) (public synthetic demo). |
 | Demo video | Recording and publication pending. |
 
 [Application screenshots](#application-screenshots) · [Demo walkthrough](docs/demo.md)
@@ -167,6 +167,12 @@ requirements.txt       Python dependencies
 ```
 
 ## Installation
+
+The portfolio demo starts a private synthetic session automatically. Open Guest Concierge,
+Operations or Scenario Lab from the landing page. Use **Reset Demo** there to clear your
+own activity. Sessions expire after two hours. Avoid entering personal or confidential
+information. The live providers have shared daily usage limits, and guest messages can
+fall back to standard support mode when those limits are reached.
 
 For controlled cloud hosting, see the [Vercel Hobby and Neon Free walkthrough](docs/vercel-deployment.md). Production smoke tests verified Gradium streaming, buffered transcription and audio generation, Tavily research, ClickHouse repeat sync, and Neon persistence across requests. An authenticated production turn also verified Gemini 3.5 Flash-Lite. See the [production verification report](docs/production-verification.md) for evidence and browser checks.
 

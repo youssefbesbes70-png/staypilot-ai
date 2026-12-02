@@ -14,7 +14,7 @@ def make_engine(path: Path | str) -> Engine:
         url = make_url(path)
         if url.drivername not in {"postgres", "postgresql", "postgresql+psycopg"}:
             raise ValueError("DATABASE_URL must be PostgreSQL")
-        return create_engine(url.set(drivername="postgresql+psycopg"), poolclass=NullPool,
+        return create_engine(url.set(drivername="postgresql+psycopg"), poolclass=NullPool, hide_parameters=True,
                              connect_args={"connect_timeout": 8, "prepare_threshold": None})
     path.parent.mkdir(parents=True, exist_ok=True)
     engine = create_engine(URL.create("sqlite+pysqlite", database=str(path)))
@@ -32,7 +32,11 @@ def make_engine(path: Path | str) -> Engine:
 
 def lock_writes(session) -> None:
     if session.get_bind().dialect.name == "postgresql":
-        session.execute(text("SELECT pg_advisory_xact_lock(1990202601)"))
+        schema = session.get_bind().get_execution_options().get("portfolio_schema")
+        if schema:
+            session.execute(text("SELECT pg_advisory_xact_lock(1990202601, hashtext(:schema))"), {"schema": schema})
+        else:
+            session.execute(text("SELECT pg_advisory_xact_lock(1990202601)"))
     else:
         session.execute(text("BEGIN IMMEDIATE"))
 

@@ -35,11 +35,13 @@ from .services.operations_errors import OperationError
 from .services.playbook_engine import PlaybookEngine, load_playbook
 from .services.scenario_replay import ScenarioLab, DurableScenarioLab
 from .deployment_access import DeploymentAccess
+from .portfolio import PortfolioAccess, PortfolioGemini, PortfolioSessions, PortfolioStore
 from .seed import seed_demo
 
 
 def create_app(db_path: Path | None = None, arbio_path: Path | None = None, llm_provider=None, *, require_hosted=False) -> FastAPI:
     hosted = require_hosted or getenv("VERCEL") == "1" or bool(getenv("STAYPILOT_DEMO_PASSWORD"))
+    public = hosted and getenv("STAYPILOT_PUBLIC_DEMO") == "1"
     password = getenv("STAYPILOT_DEMO_PASSWORD", "")
     if hosted and (len(password) < 32 or not getenv("DATABASE_URL") or db_path is not None):
         raise RuntimeError("Hosted demo requires PostgreSQL and a random STAYPILOT_DEMO_PASSWORD of at least 32 characters")
@@ -66,9 +68,14 @@ def create_app(db_path: Path | None = None, arbio_path: Path | None = None, llm_
             if engine.dialect.name == "postgresql":
                 with app.state.session_factory() as session:
                     seed_demo(session)
+            if public:
+                app.state.portfolio_store = PortfolioStore(engine, password)
+                app.state.session_factory = PortfolioSessions(engine)
             app.state.hosted = hosted
             app.state.playbook_engine = PlaybookEngine(load_playbook())
             app.state.gemini_provider = llm_provider if llm_provider is not None else GeminiProvider(Settings.load())
+            if public:
+                app.state.gemini_provider = PortfolioGemini(app.state.gemini_provider)
             app.state.partners = Partners(sessions=app.state.session_factory if engine.dialect.name == "postgresql" else None)
             app.state.demo_guest_token = digest(password.encode(), b"staypilot-guest", "sha256").hex() if hosted else token_urlsafe(32)
             app.state.demo_staff_token = digest(password.encode(), b"staypilot-staff", "sha256").hex() if hosted else token_urlsafe(32)
@@ -151,14 +158,26 @@ def create_app(db_path: Path | None = None, arbio_path: Path | None = None, llm_
         if not hosted:
             return FileResponse(path, media_type="text/html")
         html = path.read_text(encoding="utf-8")
+        if public:
+            reset = ('<form method="post" action="/demo/reset" '
+                     'onsubmit="return confirm(&quot;Reset your demo conversations, tickets and replay?&quot;)">'
+                     '<button type="submit">Reset Demo</button></form>')
+            links = ('<p>Fictional reservations and synthetic operations data. '
+                     'Built at Big Berlin Hack 2026 for the Arbio challenge.</p>'
+                     '<p><a href="/guest/demo">Explore Guest Experience</a> '
+                     '<a href="https://github.com/youssefbesbes70-png/staypilot-ai">View GitHub Repository</a></p>')
+            return HTMLResponse(html.replace("</main>", f"{links}{reset}</main>"))
         logout = '<form method="post" action="/demo/logout"><button type="submit">Sign out</button></form>'
         return HTMLResponse(html.replace("</main>", f"{logout}</main>"))
 
     @app.get("/operations", include_in_schema=False)
-    def operations(request: Request) -> FileResponse:
-        response = FileResponse(
-            FRONTEND_DIR / "operations" / "index.html", media_type="text/html"
-        )
+    def operations(request: Request):
+        path = FRONTEND_DIR / "operations" / "index.html"
+        if public:
+            html = path.read_text(encoding="utf-8").replace('<a href="/docs">API docs</a>', '<a href="/demo">Demo home</a>')
+            response = HTMLResponse(html)
+        else:
+            response = FileResponse(path, media_type="text/html")
         response.set_cookie(staff_cookie_name(request), request.app.state.demo_staff_token,
                             httponly=True, secure=hosted, samesite="strict", path="/api/support")
         response.set_cookie(staff_cookie_name(request), request.app.state.demo_staff_token,
@@ -167,7 +186,9 @@ def create_app(db_path: Path | None = None, arbio_path: Path | None = None, llm_
                             httponly=True, secure=hosted, samesite="strict", path="/api/operations/analytics")
         return response
 
-    if hosted:
+    if public:
+        app.add_middleware(PortfolioAccess)
+    elif hosted:
         app.add_middleware(DeploymentAccess, password=password)
     return app
 

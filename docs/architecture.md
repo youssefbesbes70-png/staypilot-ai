@@ -21,3 +21,18 @@ Scenario Lab uses a separate temporary database for each run. Time advances on r
 - Gradium processes user-initiated audio with server credentials. The relay checks the existing seeded guest session and origin. The TTS endpoint derives audio from an eligible stored reply.
 - Tavily uses staff-triggered constrained public queries. Source material stays unverified and does not become policy.
 - ClickHouse receives allowlisted fields from the synthetic demo scope. Stable event identifiers and a persisted cursor support retries.
+
+## Public portfolio isolation
+
+Vercel Production can opt in with `STAYPILOT_PUBLIC_DEMO=1`. Every browser receives a random
+host-bound HTTPS cookie and an independently seeded PostgreSQL schema. The secret for hashing
+visitor identities and IP limits is the existing server-side deployment secret. The middleware
+requires a registered, unexpired cookie before opening a schema and routes only allowlisted
+synthetic endpoints. PostgreSQL applies a transaction-local search path with no fallback to
+the hosted judge schema. Session factories, replay data and partner observations use the same
+request-local tenant selection across workers.
+
+Reset truncates mutable tables only inside the current schema and preserves synthetic units and
+reservations. Transaction advisory locks keep it from racing an in-flight write or voice session.
+ClickHouse projection emits synthetic aggregates with a separate run ID per visitor and per reset.
+Older aggregate runs are subject to the existing ClickHouse table's retention settings.

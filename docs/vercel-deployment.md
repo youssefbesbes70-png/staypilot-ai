@@ -79,3 +79,43 @@ Run the local suite with the public dependencies on Python 3.14. For the cross-i
 No cloud deployment or Neon provisioning has been performed. Local Uvicorn remains the backup where the hosting feature, quotas, or partner availability are insufficient. In PowerShell from the sanitized root, run `.\scripts\start-demo.ps1 -InStayDemo`. That launcher explicitly uses its own SQLite file.
 
 [Vercel WebSockets and limits](https://vercel.com/docs/functions/websockets) Â· [Gradium streaming protocol](https://docs.gradium.ai/guides/speech-to-text)
+
+## Public portfolio mode
+
+Use the production project alias `https://staypilotai.vercel.app`. Set Production
+`STAYPILOT_PUBLIC_DEMO=1` and keep the existing TLS Neon URL and deployment secret in Vercel.
+The secret stays server-side for session hashing. Visitors never type it. Disabling the flag
+restores the protected judge mode on the next deployment.
+
+Each visitor gets two hours, up to 150 mutable requests and up to 10 live provider-capable
+requests per UTC day. The defaults also cap each IP at 20 new sessions and 24 provider-capable
+requests per day, with 75 daily provider-capable requests and three concurrent live slots
+across the project. Individual provider calls may be retried by their clients. These are
+application budgets and are separate from hosting and provider quotas. When the live budget
+is exhausted, the guest and agent text endpoints use deterministic support. Voice, research
+and sync return a bounded unavailable response.
+
+The database admits at most 40 active or pending-cleanup visitor schemas. Expired schemas and
+counter buckets are cleaned opportunistically on new arrivals, with a two-minute grace period
+for requests already in progress. This bounds concurrent schema storage but does not estimate
+provider credits, Neon compute or Vercel memory consumption. Monitor the free-tier dashboards
+following public sharing. Deployment-specific Vercel preview URLs can still require Vercel SSO.
+
+Every limit below is an optional environment variable with the prefix `STAYPILOT_PUBLIC_`.
+Values must be positive integers.
+
+| Suffix | Default |
+| --- | ---: |
+| `TTL_SECONDS` | 7200 |
+| `SESSIONS_MAX` | 40 |
+| `CREATES_IP_DAY` | 20 |
+| `REQUESTS_SESSION_MIN` | 100 |
+| `REQUESTS_IP_MIN` | 180 |
+| `REQUESTS_GLOBAL_MIN` | 450 |
+| `WRITES_SESSION_LIFETIME` | 150 |
+| `REPLAY_SESSION_MIN` | 12 |
+| `RESETS_SESSION_MIN` | 3 |
+| `PAID_SESSION_DAY` | 10 |
+| `PAID_IP_DAY` | 24 |
+| `PAID_GLOBAL_DAY` | 75 |
+| `PAID_GLOBAL_CONCURRENT` | 3 |
