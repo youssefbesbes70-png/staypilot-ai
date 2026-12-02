@@ -174,7 +174,7 @@ own activity. Sessions expire after two hours. Avoid entering personal or confid
 information. The live providers have shared daily usage limits, and guest messages can
 fall back to standard support mode when those limits are reached.
 
-For controlled cloud hosting, see the [Vercel Hobby and Neon Free walkthrough](docs/vercel-deployment.md). Production smoke tests verified Gradium streaming, buffered transcription and audio generation, Tavily research, ClickHouse repeat sync, and Neon persistence across requests. An authenticated production turn also verified Gemini 3.5 Flash-Lite. See the [production verification report](docs/production-verification.md) for evidence and browser checks.
+For controlled cloud hosting, see the [Vercel Hobby and Neon Free walkthrough](docs/vercel-deployment.md). Public production smoke tests verified Gemini 3.5 Flash-Lite, Gradium streaming and buffered transcription and audio generation, Tavily research, ClickHouse repeat sync, and Neon persistence across requests. Two anonymous browser sessions verified isolated workflow and reset behavior. See the [production verification report](docs/production-verification.md) for evidence and browser checks.
 
 Use Python 3.11 or newer for the async voice relay. The Windows verification used Python 3.14.3 and Node 22. Node is needed only for its tests. Obtain the public release directory first. Once the remote exists, use its actual GitHub clone URL.
 

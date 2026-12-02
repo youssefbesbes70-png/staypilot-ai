@@ -223,12 +223,16 @@ class PortfolioAccess:
         fallback_marker = FALLBACK.set(fallback)
         lease = None
         async def private_send(message):
+            nonlocal lease
             if message["type"] == "http.response.start":
                 raw = [(k, v) for k, v in message["headers"] if k.lower() != b"cache-control"]
                 raw.append((b"cache-control", b"private, no-store"))
                 if issued:
                     raw.append((b"set-cookie", f"{COOKIE}={issued}; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age={store.limits['TTL_SECONDS']}".encode()))
                 message = {**message, "headers": raw}
+            if message["type"] == "http.response.body" and not message.get("more_body") and lease is not None:
+                await run_in_threadpool(lease.close)
+                lease = None
             return await send(message)
 
         received = 0
@@ -246,7 +250,7 @@ class PortfolioAccess:
             if write or paid:
                 lease = await run_in_threadpool(store.engine.connect)
                 acquired = await run_in_threadpool(self.reserve, lease, schema, reset, paid and not fallback,
-                                                  store.limits["PAID_GLOBAL_CONCURRENT"])
+                                                  store.limits["PAID_GLOBAL_CONCURRENT"], socket)
                 if not acquired:
                     return await reject(429, "Another demo action is in progress. Try again shortly.")
             if reset:
@@ -260,13 +264,16 @@ class PortfolioAccess:
             TENANT.reset(tenant_marker)
 
     @staticmethod
-    def reserve(lease, schema, reset, paid, max_slots):
+    def reserve(lease, schema, reset, paid, max_slots, socket=False):
         operation = "pg_try_advisory_xact_lock" if reset else "pg_try_advisory_xact_lock_shared"
         if not lease.scalar(text(f"SELECT {operation}(1990202624, hashtext(:schema))"), {"schema": schema}):
             return False
         if not paid:
             return True
-        if not lease.scalar(text("SELECT pg_try_advisory_xact_lock(1990202625, hashtext(:schema))"), {"schema": schema}):
+        # A completed browser dictation can submit while the socket records its final audit.
+        lane = 1990202627 if socket else 1990202625
+        if not lease.scalar(text("SELECT pg_try_advisory_xact_lock(:lane, hashtext(:schema))"),
+                            {"lane": lane, "schema": schema}):
             return False
         return any(lease.scalar(text("SELECT pg_try_advisory_xact_lock(1990202626, :slot)"), {"slot": i})
                    for i in range(max_slots))

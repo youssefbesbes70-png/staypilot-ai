@@ -7,7 +7,7 @@ from sqlalchemy import text
 
 from backend.agents.provider import GeminiProvider, Settings
 from backend.main import create_app
-from backend.portfolio import COOKIE
+from backend.portfolio import COOKIE, PortfolioAccess
 
 
 @pytest.mark.skipif(not os.getenv("STAYPILOT_TEST_DATABASE_URL"), reason="requires disposable PostgreSQL")
@@ -61,6 +61,10 @@ def test_public_portfolio_across_instances(monkeypatch):
 
         store = a.app.state.portfolio_store
         schema = "spv_" + store.fingerprint("visitor:" + a.cookies[COOKIE])[:32]
+        with store.engine.connect() as socket, store.engine.connect() as message, store.engine.connect() as excess:
+            assert PortfolioAccess.reserve(socket, schema, False, True, 3, socket=True)
+            assert PortfolioAccess.reserve(message, schema, False, True, 3)
+            assert not PortfolioAccess.reserve(excess, schema, False, True, 3, socket=True)
         with store.engine.begin() as conn:
             conn.execute(text("UPDATE public.staypilot_visitors SET expires=1 WHERE tenant=:schema"), {"schema": schema})
         old_cookie = a.cookies[COOKIE]

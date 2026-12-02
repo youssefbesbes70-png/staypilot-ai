@@ -92,7 +92,9 @@ requests per UTC day. The defaults also cap each IP at 20 new sessions and 24 pr
 requests per day, with 75 daily provider-capable requests and three concurrent live slots
 across the project. Individual provider calls may be retried by their clients. These are
 application budgets and are separate from hosting and provider quotas. When the live budget
-is exhausted, the guest and agent text endpoints use deterministic support. Voice, research
+is exhausted, the guest and agent text endpoints use deterministic support. Public
+requests are capped at 32 KiB for non-audio bodies and 600 KB for WAV uploads. The
+existing message validation, audio duration bounds and provider timeouts still apply. Voice, research
 and sync return a bounded unavailable response.
 
 The database admits at most 40 active or pending-cleanup visitor schemas. Expired schemas and

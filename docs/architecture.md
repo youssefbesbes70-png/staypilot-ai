@@ -34,5 +34,8 @@ request-local tenant selection across workers.
 
 Reset truncates mutable tables only inside the current schema and preserves synthetic units and
 reservations. Transaction advisory locks keep it from racing an in-flight write or voice session.
+Independent HTTP and WebSocket provider slots let a browser submit a finished transcript
+while the socket completes its audit. Both use the same global concurrency cap.
 ClickHouse projection emits synthetic aggregates with a separate run ID per visitor and per reset.
-Older aggregate runs are subject to the existing ClickHouse table's retention settings.
+Reset does not delete already exported anonymous aggregate rows from ClickHouse. The
+existing ClickHouse table has no application-managed TTL.
